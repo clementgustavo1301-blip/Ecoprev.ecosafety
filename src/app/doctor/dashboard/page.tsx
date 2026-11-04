@@ -39,6 +39,10 @@ export default async function DoctorDashboard() {
     redirect('/login?role=DOCTOR');
   }
 
+  if (!user.crm || user.crm.toUpperCase() === 'CRM/SP A DEFINIR') {
+    redirect('/?role=DOCTOR');
+  }
+
   const doctor = user;
   
   const rawPendingCases = await prisma.case.findMany({

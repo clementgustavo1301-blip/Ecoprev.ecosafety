@@ -21,6 +21,10 @@ export default async function PartnerDashboard() {
     redirect('/login?role=PARTNER');
   }
 
+  if (!user.cnpj) {
+    redirect('/?role=PARTNER');
+  }
+
   const partner = user;
   
   const rawCases = await prisma.case.findMany({

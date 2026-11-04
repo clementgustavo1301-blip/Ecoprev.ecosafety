@@ -102,12 +102,28 @@ export async function POST(req: Request) {
       }
     }
 
-    // Salvar sessão HTTP-Only via cookie com o ID do usuário
-    await setSession(dbUser.id);
+    // Salvar sessão HTTP-Only via cookie com o ID do usuário e o token de acesso do Supabase
+    const accessToken = supabaseData?.session?.access_token;
+    await setSession(dbUser.id, accessToken);
 
-    // 3. Verificar se é necessário completar cadastro (Primeiro Login)
+    // 3. Verificar se é necessário trocar a senha ou completar cadastro (Primeiro Login)
     const isDoctor = dbUser.role === 'DOCTOR';
     const isPartner = dbUser.role === 'PARTNER';
+
+    let mustChangePassword = false;
+    try {
+      const rows: any = await prisma.$queryRawUnsafe(
+        `SELECT "mustChangePassword" FROM public."User" WHERE id = $1 LIMIT 1;`,
+        dbUser.id
+      );
+      if (rows && rows.length > 0 && rows[0].mustChangePassword !== null && rows[0].mustChangePassword !== undefined) {
+        mustChangePassword = Boolean(rows[0].mustChangePassword);
+      } else {
+        mustChangePassword = supabaseUser?.user_metadata?.must_change_password !== false;
+      }
+    } catch {
+      mustChangePassword = supabaseUser?.user_metadata?.must_change_password !== false;
+    }
 
     const isDoctorIncomplete = isDoctor && (
       !dbUser.crm ||
@@ -123,11 +139,12 @@ export async function POST(req: Request) {
       dbUser.cnpj.trim() === ''
     );
 
-    const requiresOnboarding = isDoctorIncomplete || isPartnerIncomplete;
+    const requiresOnboarding = mustChangePassword || isDoctorIncomplete || isPartnerIncomplete;
 
     return NextResponse.json({
       success: true,
       requiresOnboarding,
+      mustChangePassword,
       user: {
         id: dbUser.id,
         name: dbUser.name,
@@ -139,6 +156,7 @@ export async function POST(req: Request) {
         tradeName: dbUser.tradeName,
         phone: dbUser.phone,
         address: dbUser.address,
+        mustChangePassword,
       }
     });
   } catch (error: any) {

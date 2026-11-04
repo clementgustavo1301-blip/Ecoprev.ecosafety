@@ -38,6 +38,10 @@ function LandingContent() {
   const [onboardingRole, setOnboardingRole] = useState<"PARTNER" | "DOCTOR">("PARTNER");
   const [onboardingLoading, setOnboardingLoading] = useState(false);
 
+  // Senhas do Primeiro Acesso
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   // Campos do Médico
   const [doctorName, setDoctorName] = useState("");
   const [doctorCrm, setDoctorCrm] = useState("");
@@ -130,6 +134,8 @@ function LandingContent() {
       if (data.requiresOnboarding) {
         setOnboardingRole(finalRole);
         setOnboardingMode(true);
+        setNewPassword("");
+        setConfirmPassword("");
         setLoading(false);
         if (data.user?.name && !data.user.name.includes("@")) {
           setDoctorName(data.user.name);
@@ -158,29 +164,39 @@ function LandingContent() {
     setErrorMsg("");
 
     try {
+      if (!newPassword || newPassword.length < 6) {
+        throw new Error("A nova senha deve ter no mínimo 6 caracteres.");
+      }
+      if (newPassword !== confirmPassword) {
+        throw new Error("A confirmação da nova senha não coincide com a senha digitada.");
+      }
+
       if (onboardingRole === "DOCTOR") {
         if (!doctorName.trim()) throw new Error("Informe seu nome completo.");
         if (!doctorCrm.trim()) throw new Error("Informe seu CRM.");
       } else {
         const cleanCnpj = partnerCnpj.replace(/\D/g, '');
         if (cleanCnpj.length !== 14 && cleanCnpj.length !== 11) {
-          throw new Error("Informe um CNPJ válido de 14 dígitos.");
+          throw new Error("Informe um CNPJ válido de 14 dígitos (ou CPF com 11 dígitos).");
         }
       }
 
-      const payload = onboardingRole === "DOCTOR"
-        ? {
-            name: doctorName,
-            crm: doctorCrm,
-            specialty: doctorSpecialty,
-          }
-        : {
-            cnpj: partnerCnpj,
-            companyName: companyInfo?.companyName,
-            tradeName: companyInfo?.tradeName,
-            phone: companyInfo?.phone,
-            address: companyInfo?.address,
-          };
+      const payload = {
+        newPassword: newPassword.trim(),
+        ...(onboardingRole === "DOCTOR"
+          ? {
+              name: doctorName,
+              crm: doctorCrm,
+              specialty: doctorSpecialty,
+            }
+          : {
+              cnpj: partnerCnpj,
+              companyName: companyInfo?.companyName,
+              tradeName: companyInfo?.tradeName,
+              phone: companyInfo?.phone,
+              address: companyInfo?.address,
+            }),
+      };
 
       const res = await fetch("/api/auth/complete-profile", {
         method: "POST",
@@ -201,6 +217,8 @@ function LandingContent() {
   const resetForm = () => {
     setEmail(""); 
     setPassword(""); 
+    setNewPassword("");
+    setConfirmPassword("");
     setErrorMsg("");
     setOnboardingMode(false);
   };
@@ -441,6 +459,19 @@ function LandingContent() {
             ) : (
               /* ════════ FORMULÁRIO DE PRIMEIRO ACESSO / ONBOARDING ════════ */
               <div>
+                {/* Banner de Aviso de Primeiro Acesso Obrigatório */}
+                <div className="bg-[#eab308]/10 border border-[#eab308]/25 rounded-xl p-3.5 flex items-start gap-3 mb-4">
+                  <div className="w-7 h-7 rounded-lg bg-[#eab308]/15 border border-[#eab308]/30 flex items-center justify-center shrink-0 mt-0.5">
+                    <Lock className="w-3.5 h-3.5 text-[#eab308]" />
+                  </div>
+                  <div>
+                    <p className="text-[12px] font-semibold text-white">Primeiro Acesso Detectado</p>
+                    <p className="text-[11px] text-[#a3a3a3] mt-0.5 leading-relaxed">
+                      Por motivos de segurança, você deve cadastrar uma nova senha pessoal de acesso e confirmar seus dados {onboardingRole === "DOCTOR" ? "profissionais do Médico Perito (CRM)" : "empresariais da Empresa Parceira (CNPJ)"} para ativar a conta.
+                    </p>
+                  </div>
+                </div>
+
                 <div className="flex items-center gap-2 mb-4 pb-3 border-b border-white/[0.06]">
                   {onboardingRole === "DOCTOR" ? (
                     <>
@@ -580,9 +611,64 @@ function LandingContent() {
                     </>
                   )}
 
+                  {/* ─── CAMPOS DE DEFINIÇÃO DE NOVA SENHA ─── */}
+                  <div className="pt-3 border-t border-white/[0.08] flex flex-col gap-3">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#10a37f]">
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Definir Nova Senha de Acesso</span>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-[#737373] mb-1.5 uppercase tracking-wider flex items-center justify-between">
+                        <span>Nova Senha</span>
+                        <span className="text-[#555] text-[10px] normal-case">Mínimo 6 caracteres</span>
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-3.5 py-2.5 text-[13px] text-white placeholder-[#555] focus:outline-none focus:border-[#10a37f]/40 focus:ring-1 focus:ring-[#10a37f]/20 transition-all"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="••••••••"
+                        autoComplete="new-password"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-[#737373] mb-1.5 uppercase tracking-wider">
+                        Confirmar Nova Senha
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        className={`w-full bg-white/[0.04] border rounded-lg px-3.5 py-2.5 text-[13px] text-white placeholder-[#555] focus:outline-none transition-all ${
+                          confirmPassword && confirmPassword !== newPassword
+                            ? "border-red-500/50 focus:border-red-500 focus:ring-1 focus:ring-red-500/20"
+                            : "border-white/[0.08] focus:border-[#10a37f]/40 focus:ring-1 focus:ring-[#10a37f]/20"
+                        }`}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="••••••••"
+                        autoComplete="new-password"
+                      />
+                      {confirmPassword && confirmPassword !== newPassword && (
+                        <p className="text-[11px] text-red-400 mt-1">As senhas não coincidem.</p>
+                      )}
+                    </div>
+                  </div>
+
                   <button
                     type="submit"
-                    disabled={onboardingLoading || (onboardingRole === "PARTNER" && partnerCnpj.replace(/\D/g, '').length < 11)}
+                    disabled={
+                      onboardingLoading ||
+                      !newPassword ||
+                      newPassword.length < 6 ||
+                      newPassword !== confirmPassword ||
+                      (onboardingRole === "PARTNER" && partnerCnpj.replace(/\D/g, '').length < 11) ||
+                      (onboardingRole === "DOCTOR" && (!doctorName.trim() || !doctorCrm.trim()))
+                    }
                     className="btn-primary w-full text-white text-[13px] font-semibold py-2.5 px-4 rounded-lg mt-2 flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {onboardingLoading ? (
@@ -590,14 +676,14 @@ function LandingContent() {
                     ) : (
                       <>
                         <UserCheck className="w-3.5 h-3.5" />
-                        Concluir e Acessar Painel
+                        Salvar Nova Senha e Acessar Painel
                       </>
                     )}
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => { setOnboardingMode(false); setErrorMsg(""); }}
+                    onClick={resetForm}
                     className="w-full text-center text-[12px] text-[#737373] hover:text-white py-1 flex items-center justify-center gap-1 transition-colors"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" /> Voltar para o início
