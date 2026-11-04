@@ -21,8 +21,8 @@ export default async function PartnerDashboard() {
     redirect('/login?role=PARTNER');
   }
 
-  if (!user.cnpj) {
-    redirect('/?role=PARTNER');
+  if (user.mustChangePassword || !user.cnpj) {
+    redirect('/?role=PARTNER&onboarding=true');
   }
 
   const partner = user;

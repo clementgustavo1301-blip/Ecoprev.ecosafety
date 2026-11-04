@@ -59,10 +59,46 @@ function LandingContent() {
 
   useEffect(() => {
     const role = searchParams.get("role");
+    const forceOnboarding = searchParams.get("onboarding") === "true";
+    
     if (role === "DOCTOR" || role === "PARTNER") {
       setActiveRole(role);
+      if (forceOnboarding) {
+        setOnboardingRole(role);
+        setOnboardingMode(true);
+      }
       setTimeout(() => document.getElementById("acesso")?.scrollIntoView({ behavior: "smooth" }), 200);
     }
+
+    // Verificar se o usuário autenticado na sessão precisa alterar a senha ou completar cadastro
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.authenticated && data.user) {
+          const userRole = data.user.role || (role === "DOCTOR" ? "DOCTOR" : "PARTNER");
+          const needsPasswordChange = data.user.mustChangePassword === true;
+          const isDocIncomplete = userRole === "DOCTOR" && (!data.user.crm || data.user.crm === "CRM/SP A Definir");
+          const isPartIncomplete = userRole === "PARTNER" && !data.user.cnpj;
+
+          if (needsPasswordChange || isDocIncomplete || isPartIncomplete || forceOnboarding) {
+            setOnboardingRole(userRole);
+            setOnboardingMode(true);
+            if (data.user.name && !data.user.name.includes("@")) {
+              setDoctorName(data.user.name);
+            }
+            if (data.user.crm && data.user.crm !== "CRM/SP A Definir") {
+              setDoctorCrm(data.user.crm);
+            }
+            if (data.user.cnpj) {
+              const formatted = formatCnpj(data.user.cnpj);
+              setPartnerCnpj(formatted);
+              handleFetchCnpj(formatted);
+            }
+            setTimeout(() => document.getElementById("acesso")?.scrollIntoView({ behavior: "smooth" }), 200);
+          }
+        }
+      })
+      .catch(() => {});
   }, [searchParams]);
 
   const formatCnpj = (val: string) => {

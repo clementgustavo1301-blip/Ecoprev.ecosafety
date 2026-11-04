@@ -76,20 +76,10 @@ export async function POST(req: Request) {
       );
       console.log('[complete-profile] public.update_user_password executado com sucesso no PostgreSQL.');
     } catch (sqlErr: any) {
-      console.warn('[complete-profile] Aviso ao executar public.update_user_password (função SQL pode não existir ainda):', sqlErr.message);
+      console.warn('[complete-profile] Aviso ao executar public.update_user_password:', sqlErr.message);
     }
 
-    // ── 3. Atualizar a flag mustChangePassword no PostgreSQL ──
-    try {
-      await prisma.$executeRawUnsafe(
-        `UPDATE public."User" SET "mustChangePassword" = false, "updatedAt" = NOW() WHERE id = $1;`,
-        user.id
-      );
-    } catch (flagErr: any) {
-      console.warn('[complete-profile] Aviso ao atualizar coluna mustChangePassword:', flagErr.message);
-    }
-
-    // ── 4. Atualizar os dados do perfil específico (Médico ou Parceiro) ──
+    // ── 3. Atualizar os dados do perfil específico com mustChangePassword = false ──
     if (user.role === 'DOCTOR') {
       const { name, crm, specialty } = body;
 
@@ -114,6 +104,7 @@ export async function POST(req: Request) {
           name: cleanName,
           crm: cleanCrm,
           specialty: cleanSpecialty,
+          mustChangePassword: false,
         }
       });
 
@@ -148,6 +139,7 @@ export async function POST(req: Request) {
           tradeName: finalTradeName,
           phone: phone?.trim() || null,
           address: address?.trim() || null,
+          mustChangePassword: false,
         }
       });
 

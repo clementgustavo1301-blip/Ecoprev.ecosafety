@@ -24,8 +24,9 @@ model User {
   cnpj      String?  // For PARTNER (e.g. 00.000.000/0001-00)
   tradeName String?  // Nome Fantasia
   phone     String?  // Telefone
-  address   String?  // Logradouro, Bairro, Cidade/UF
-  createdAt DateTime @default(now())
+  address            String?  // Logradouro, Bairro, Cidade/UF
+  mustChangePassword Boolean  @default(true)
+  createdAt          DateTime @default(now())
   updatedAt DateTime @updatedAt
   cases     Case[]
 }

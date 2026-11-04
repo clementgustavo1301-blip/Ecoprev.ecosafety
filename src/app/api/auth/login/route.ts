@@ -79,6 +79,7 @@ export async function POST(req: Request) {
           tradeName: supabaseUser?.user_metadata?.tradeName || targetName,
           phone: supabaseUser?.user_metadata?.phone || null,
           address: supabaseUser?.user_metadata?.address || null,
+          mustChangePassword: true,
         }
       });
     } else {
@@ -110,20 +111,7 @@ export async function POST(req: Request) {
     const isDoctor = dbUser.role === 'DOCTOR';
     const isPartner = dbUser.role === 'PARTNER';
 
-    let mustChangePassword = false;
-    try {
-      const rows: any = await prisma.$queryRawUnsafe(
-        `SELECT "mustChangePassword" FROM public."User" WHERE id = $1 LIMIT 1;`,
-        dbUser.id
-      );
-      if (rows && rows.length > 0 && rows[0].mustChangePassword !== null && rows[0].mustChangePassword !== undefined) {
-        mustChangePassword = Boolean(rows[0].mustChangePassword);
-      } else {
-        mustChangePassword = supabaseUser?.user_metadata?.must_change_password !== false;
-      }
-    } catch {
-      mustChangePassword = supabaseUser?.user_metadata?.must_change_password !== false;
-    }
+    const mustChangePassword = dbUser.mustChangePassword ?? (supabaseUser?.user_metadata?.must_change_password !== false);
 
     const isDoctorIncomplete = isDoctor && (
       !dbUser.crm ||

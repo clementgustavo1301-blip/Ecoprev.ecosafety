@@ -39,8 +39,8 @@ export default async function DoctorDashboard() {
     redirect('/login?role=DOCTOR');
   }
 
-  if (!user.crm || user.crm.toUpperCase() === 'CRM/SP A DEFINIR') {
-    redirect('/?role=DOCTOR');
+  if (user.mustChangePassword || !user.crm || user.crm.toUpperCase() === 'CRM/SP A DEFINIR') {
+    redirect('/?role=DOCTOR&onboarding=true');
   }
 
   const doctor = user;
