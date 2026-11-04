@@ -1,18 +1,22 @@
 import { NextResponse } from 'next/server';
-import { prisma, getMockDoctor } from '@/lib/db';
+import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
     const { caseId, content } = await req.json();
 
-    let doctor = await getCurrentUser();
+    const doctor = await getCurrentUser();
     if (!doctor || doctor.role !== 'DOCTOR') {
-      doctor = await getMockDoctor();
+      return NextResponse.json({ 
+        error: "Acesso negado: apenas médicos peritos têm permissão para assinar laudos." 
+      }, { status: 403 });
     }
 
-    if (!doctor) {
-      return NextResponse.json({ error: "No doctor available" }, { status: 500 });
+    if (!caseId) {
+      return NextResponse.json({ error: "ID do caso é obrigatório." }, { status: 400 });
     }
 
     await prisma.report.update({
@@ -20,8 +24,8 @@ export async function POST(req: Request) {
       data: {
         finalContent: content,
         signedAt: new Date(),
-        signedByDoctorName: doctor.name || 'Dr. Carlos Silva',
-        signedByDoctorCrm: doctor.crm || 'CRM/SP 123456'
+        signedByDoctorName: doctor.name || 'Dr. Médico Perito',
+        signedByDoctorCrm: doctor.crm || 'CRM Não Informado'
       }
     });
 

@@ -20,7 +20,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     }
 
     if (user.role === 'PARTNER' && caseData.partnerId !== user.id) {
-      return new NextResponse("Forbidden", { status: 403 });
+      return new NextResponse("Acesso negado: este laudo pericial pertence a outra empresa.", { status: 403 });
     }
 
     // A beautiful, highly professional medical-legal report template.

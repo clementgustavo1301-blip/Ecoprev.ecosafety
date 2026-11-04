@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { generateMedicalReport, extractTextFromMultipleImages, ImagePayload } from '@/lib/ai';
+import { getCurrentUser } from '@/lib/auth';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
 
@@ -8,6 +9,11 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Não autorizado. Faça login para continuar." }, { status: 401 });
+    }
+
     const { caseId } = await req.json();
 
     if (!caseId) {
@@ -19,12 +25,19 @@ export async function POST(req: Request) {
       where: { id: caseId },
       include: { 
         documents: true,
-        partner: { select: { name: true } }
+        partner: { select: { id: true, name: true } }
       }
     });
 
     if (!caseData) {
       return NextResponse.json({ error: "Caso não encontrado" }, { status: 404 });
+    }
+
+    // ISOLAMENTO MULTI-TENANT: Uma empresa parceira NUNCA pode acionar ou ver casos de outra empresa
+    if (user.role === 'PARTNER' && caseData.partnerId !== user.id) {
+      return NextResponse.json({ 
+        error: "Acesso negado: você não tem permissão para acessar atendimentos de outra empresa." 
+      }, { status: 403 });
     }
 
     // Atualizar status para PROCESSING_AI

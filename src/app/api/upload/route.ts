@@ -22,7 +22,7 @@ export async function POST(req: Request) {
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
       
-      const uniqueName = `${Date.now()}-${Math.random().toString(36).substring(7)}-${file.name.replace(/[^a-zA-Z0-9.\-]/g, '_')}`;
+      const uniqueName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}-${file.name.replace(/[^a-zA-Z0-9.\-]/g, '_')}`;
       
       const { data, error } = await supabase.storage
         .from('documents')
