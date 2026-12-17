@@ -6,6 +6,24 @@ import { readFile } from 'fs/promises';
 import { join } from 'path';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
+
+function detectMimeType(url: string, headerContentType?: string | null): string {
+  const cleanHeader = headerContentType?.split(';')[0]?.trim().toLowerCase();
+  if (
+    cleanHeader &&
+    (cleanHeader === 'application/pdf' || cleanHeader.startsWith('image/'))
+  ) {
+    return cleanHeader;
+  }
+
+  const cleanPath = url.split('?')[0].toLowerCase();
+  if (cleanPath.endsWith('.pdf')) return 'application/pdf';
+  if (cleanPath.endsWith('.png')) return 'image/png';
+  if (cleanPath.endsWith('.webp')) return 'image/webp';
+  if (cleanPath.endsWith('.gif')) return 'image/gif';
+  return 'image/jpeg';
+}
 
 export async function POST(req: Request) {
   try {
@@ -46,44 +64,50 @@ export async function POST(req: Request) {
       data: { status: 'PROCESSING_AI' }
     });
 
-    // Processar os documentos com a visão da IA (OCR + Análise Direta de Imagem)
+    // Baixar documentos em paralelo e processar com visão/leitura nativa de PDF da IA
     let extractedDocumentsText = 'Nenhum documento textual disponível.';
     const imagesPayload: ImagePayload[] = [];
     
     if (caseData.documents.length > 0) {
-      for (const doc of caseData.documents) {
-        if (!doc.url) continue;
-        
-        try {
-          let base64 = '';
-          
-          if (doc.url.startsWith('http')) {
-            // It's a remote URL (Supabase)
-            const response = await fetch(doc.url);
-            if (!response.ok) throw new Error(`Failed to fetch ${doc.url}: ${response.statusText}`);
-            const arrayBuffer = await response.arrayBuffer();
-            base64 = Buffer.from(arrayBuffer).toString('base64');
-          } else {
-            // Fallback for old local files during MVP transition
-            const filePath = join(process.cwd(), 'public', doc.url);
-            const fileBuffer = await readFile(filePath);
-            base64 = fileBuffer.toString('base64');
+      const downloaded = await Promise.all(
+        caseData.documents.map(async (doc) => {
+          if (!doc.url) return null;
+
+          try {
+            let base64 = '';
+            let headerContentType: string | null = null;
+
+            if (doc.url.startsWith('http')) {
+              const response = await fetch(doc.url, { signal: AbortSignal.timeout(15000) });
+              if (!response.ok) {
+                throw new Error(`Failed to fetch ${doc.url}: ${response.status} ${response.statusText}`);
+              }
+              headerContentType = response.headers.get('content-type');
+              const arrayBuffer = await response.arrayBuffer();
+              base64 = Buffer.from(arrayBuffer).toString('base64');
+            } else {
+              const filePath = join(process.cwd(), 'public', doc.url);
+              const fileBuffer = await readFile(filePath);
+              base64 = fileBuffer.toString('base64');
+            }
+
+            const mimeType = detectMimeType(doc.url, headerContentType);
+            const rawFileName = doc.url.split('?')[0].split('/').pop() || 'documento';
+
+            return {
+              base64,
+              mimeType,
+              fileName: decodeURIComponent(rawFileName),
+            } as ImagePayload;
+          } catch (fileErr) {
+            console.error(`Falha ao ler arquivo ${doc.url}:`, fileErr);
+            return null;
           }
-          
-          let mimeType = 'image/jpeg';
-          const lower = doc.url.toLowerCase();
-          if (lower.endsWith('.png')) mimeType = 'image/png';
-          if (lower.endsWith('.pdf')) mimeType = 'application/pdf';
-          if (lower.endsWith('.webp')) mimeType = 'image/webp';
-          
-          imagesPayload.push({
-            base64,
-            mimeType,
-            fileName: doc.url.split('/').pop() || 'documento'
-          });
-        } catch (fileErr) {
-          console.error(`Falha ao ler arquivo ${doc.url}:`, fileErr);
-        }
+        })
+      );
+
+      for (const item of downloaded) {
+        if (item) imagesPayload.push(item);
       }
 
       if (imagesPayload.length > 0) {
@@ -97,7 +121,7 @@ export async function POST(req: Request) {
       }
     }
 
-    // Chamar o pipeline de IA com Gemini primário (visão multimodal direta das imagens + anamnese)
+    // Chamar o pipeline de IA com Gemini primário (visão multimodal direta de PDFs e imagens + anamnese)
     const result = await generateMedicalReport(
       caseData.patientName,
       caseData.partner?.name || 'Não informada',
@@ -108,7 +132,7 @@ export async function POST(req: Request) {
     );
 
     // Criar ou atualizar o relatório no banco (upsert)
-    await prisma.report.upsert({
+    const savedReport = await prisma.report.upsert({
       where: { caseId },
       create: {
         caseId,
@@ -131,7 +155,13 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ 
       success: true,
-      message: 'Minuta pericial gerada com sucesso via Gemini Visão'
+      message: 'Minuta pericial gerada com sucesso via Gemini Multimodal',
+      report: {
+        id: savedReport.id,
+        suggestedCIDs: savedReport.suggestedCIDs,
+        causalNexus: savedReport.causalNexus,
+        finalContent: savedReport.finalContent,
+      }
     });
   } catch (error: any) {
     console.error("Erro no processamento IA:", error);

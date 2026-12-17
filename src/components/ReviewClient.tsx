@@ -120,8 +120,11 @@ export default function ReviewClient({
 }) {
   const router = useRouter();
   const [content, setContent] = useState(reportData.finalContent || '');
-  const [originalContent] = useState(reportData.finalContent || '');
+  const [originalContent, setOriginalContent] = useState(reportData.finalContent || '');
+  const [suggestedCIDs, setSuggestedCIDs] = useState(reportData.suggestedCIDs || '');
+  const [causalNexus, setCausalNexus] = useState(reportData.causalNexus || '');
   const [loading, setLoading] = useState(false);
+  const [reprocessing, setReprocessing] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<DocumentItem | null>(null);
   
   // View mode: 'split' (50/50 comparison), 'standard' (35/65 edit focus), 'company' (full company view)
@@ -165,6 +168,36 @@ export default function ReviewClient({
   const handleRestoreOriginal = () => {
     if (confirm("Deseja restaurar a minuta original gerada pela IA? Todas as alterações manuais não salvas serão revertidas.")) {
       setContent(originalContent);
+    }
+  };
+
+  const handleReprocessAI = async () => {
+    if (!confirm("Deseja reanalisar todos os documentos anexados com a IA? A minuta atual no editor será substituída pela nova leitura.")) {
+      return;
+    }
+    setReprocessing(true);
+    try {
+      const res = await fetch('/api/ai/process', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ caseId: caseData.id }),
+      });
+      const data = await res.json();
+      if (res.ok && data.report) {
+        const nextContent = data.report.finalContent || '';
+        setContent(nextContent);
+        setOriginalContent(nextContent);
+        setSuggestedCIDs(data.report.suggestedCIDs || '');
+        setCausalNexus(data.report.causalNexus || '');
+        router.refresh();
+      } else {
+        alert(data.error || "Erro ao reprocessar documentos com a IA.");
+      }
+    } catch (e) {
+      console.error(e);
+      alert("Erro de conexão ao reprocessar documentos com a IA.");
+    } finally {
+      setReprocessing(false);
     }
   };
 
@@ -501,7 +534,36 @@ export default function ReviewClient({
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <a
+                    href={`/api/report/download/${caseData.id}?preview=1`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-[#161616] hover:bg-[#19283a] text-[#679BFF] border border-[#679BFF]/35 px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all"
+                    title="Abrir pré-visualização no papel timbrado oficial ECOCLINIC"
+                  >
+                    <Eye className="w-3 h-3" />
+                    <span>Ver Timbrado</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleReprocessAI}
+                    disabled={reprocessing || loading}
+                    className="bg-[#161616] hover:bg-[#1f2e28] text-[#10a37f] border border-[#10a37f]/35 px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    title="Reanalisar todos os PDFs e imagens anexados com a IA"
+                  >
+                    {reprocessing ? (
+                      <>
+                        <div className="w-3 h-3 border-2 border-[#10a37f]/30 border-t-[#10a37f] rounded-full animate-spin" />
+                        <span>Relendo documentos...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3 h-3 text-[#10a37f]" />
+                        <span>Reprocessar IA</span>
+                      </>
+                    )}
+                  </button>
                   <span className="bg-[#10a37f]/15 text-[#10a37f] border border-[#10a37f]/30 px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 shadow-sm">
                     <Sparkles className="w-3 h-3 text-[#10a37f]" />
                     Minuta IA (Editável)
@@ -517,15 +579,15 @@ export default function ReviewClient({
                     <div className="flex items-center gap-1.5">
                       <span className="text-[#888] font-semibold uppercase text-[10px]">CID-10 Sugerido:</span>
                       <span className="text-[#10a37f] font-mono font-bold bg-[#10a37f]/10 px-2 py-0.5 rounded border border-[#10a37f]/20">
-                        {reportData.suggestedCIDs || 'Não identificado'}
+                        {suggestedCIDs || 'Não identificado'}
                       </span>
                     </div>
 
-                    {reportData.causalNexus && (
+                    {causalNexus && (
                       <div className="flex items-center gap-1.5">
                         <span className="text-[#888] font-semibold uppercase text-[10px]">Nexo Ocupacional:</span>
                         <span className="text-white font-medium bg-white/5 px-2 py-0.5 rounded border border-white/10">
-                          {reportData.causalNexus}
+                          {causalNexus}
                         </span>
                       </div>
                     )}

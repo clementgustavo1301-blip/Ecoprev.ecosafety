@@ -22,6 +22,76 @@ function getGroq() {
   });
 }
 
+// Modelos Gemini para OCR/leitura rápida por arquivo (velocidade + suporte nativo a PDF/Visão)
+const GEMINI_OCR_MODELS = [
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-3-flash-preview',
+  'gemini-3.5-flash',
+  'gemini-flash-lite-latest',
+];
+
+// Modelos Gemini para redação pericial detalhada (equilíbrio entre profundidade técnica e disponibilidade)
+const GEMINI_REPORT_MODELS = [
+  'gemini-3-flash-preview',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-flash-lite-latest',
+];
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`Timeout após ${ms}ms (${label})`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function parseJsonResponse(raw: string): Record<string, any> {
+  const cleaned = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error('Resposta da IA não está em formato JSON válido.');
+  }
+}
+
+function buildOpenAIContentPart(base64: string, mimeType: string, fileName?: string): any {
+  if (mimeType === 'application/pdf') {
+    return {
+      type: 'file',
+      file: {
+        filename: fileName || 'documento.pdf',
+        file_data: `data:application/pdf;base64,${base64}`,
+      },
+    };
+  }
+
+  return {
+    type: 'image_url',
+    image_url: {
+      url: `data:${mimeType || 'image/jpeg'};base64,${base64}`,
+    },
+  };
+}
+
 export interface ImagePayload {
   base64: string;
   mimeType: string;
@@ -35,106 +105,121 @@ export interface AIAnalysisResult {
 }
 
 // ═══════════════════════════════════════════════
-// ETAPA 1: Visão e Leitura de Imagens / OCR
+// ETAPA 1: Visão e Leitura de PDFs / Imagens / OCR
 // ═══════════════════════════════════════════════
 
-const OCR_PROMPT = `Você é um médico perito especialista em análise de imagens diagnósticas e documentos médicos.
-Analise esta imagem detalhadamente com rigor técnico.
+const OCR_PROMPT = `Você é um médico perito especialista em análise minuciosa de documentos clínicos e imagens diagnósticas.
+Analise INTEGRALMENTE este arquivo (PDF multipágina, laudo médico, atestado, receituário, pedido de exame, prontuário ou imagem médica) com rigor forense e máximo detalhamento.
 
-Se for um DOCUMENTO de texto (atestado, exame laboratorial, receita, laudo de imagem):
-- Extraia todo o texto visível com precisão literal.
-- Identifique com destaque: Nome do paciente, data do exame/atendimento, médico emissor, CRM, CIDs explícitos, hipóteses diagnósticas e conclusões.
-- Mantenha a descrição dos achados e da conclusão exatamente como no documento original.
+Se for um DOCUMENTO de texto (PDF, laudo, atestado, exame laboratorial, receita, notificação de receita, pedido de exames):
+- Extraia e transcreva TODO o conteúdo clínico relevante de TODAS as páginas com fidelidade literal, sem resumir excessivamente.
+- Destaque obrigatoriamente (quando constarem no arquivo):
+  1. Tipo exato do documento e número de páginas/vias;
+  2. Nome completo do paciente, CPF/RG/data de nascimento (se constarem);
+  3. Data de emissão/atendimento e instituição/clínica/unidade de saúde;
+  4. Nome completo do médico emissor, especialidade, CRM e RQE;
+  5. TODOS os códigos CID (CID-10 e/ou CID-11) exatamente como grafados;
+  6. Descrição completa do quadro clínico, histórico, sintomas, achados de exame físico/psíquico, evolução e prognóstico;
+  7. Em receituários/prescrições: liste CADA medicamento com nome exato, concentração (mg/ml), posologia, via de administração, horário e duração (em texto manuscrito, leia com máxima atenção; caso alguma palavra esteja realmente ilegível, indique "[ilegível]" sem inventar nomes);
+  8. Em pedidos/resultados de exames: liste TODOS os exames solicitados ou valores encontrados;
+  9. Período de afastamento, parecer sobre capacidade laboral e conclusões literais do médico assistente.
 
 Se for uma IMAGEM MÉDICA (Radiografia, Ressonância, Ultrassom, Tomografia, Foto de Lesão):
-- Descreva detalhadamente os achados radiológicos objetivos observados diretamente na imagem.
-- Aponte a região anatômica exata, existência ou não de fraturas (traço de fratura, alinhamento, cominuição), luxações, desvios ou alterações teciduais.
-- Aponte o diagnóstico imagiológico correspondente.
+- Descreva detalhadamente os achados radiológicos/clínicos objetivos observados diretamente na imagem.
+- Aponte a região anatômica exata, incidência (se identificável), existência ou não de fraturas (traço, alinhamento, desvio, cavalgamento, cominuição, calo ósseo), luxações, alterações articulares ou de tecidos moles.
+- Aponte a impressão diagnóstica imagiológica correspondente.
 
-Retorne APENAS o texto extraído e o laudo descritivo técnico da imagem. Não inclua saudações.`;
+Retorne APENAS o texto extraído e a análise técnica completa do documento. Não inclua saudações nem avisos genéricos.`;
 
 export async function extractTextFromImage(
   imageBase64: string,
-  mimeType: string = 'image/jpeg'
+  mimeType: string = 'image/jpeg',
+  fileName?: string
 ): Promise<string> {
   const genAI = getGenAI();
-  const openai = getOpenAI();
 
-  // Modelos Gemini testados com suporte a visão e OCR
-  const geminiModels = [
-    'gemini-3.5-flash',
-    'gemini-3.5-flash-lite',
-    'gemini-3.8-flash',
-    'gemini-flash-latest',
-  ];
-
-  for (const modelName of geminiModels) {
+  for (const modelName of GEMINI_OCR_MODELS) {
     try {
       const model = genAI.getGenerativeModel({ model: modelName });
-      const result = await model.generateContent([
-        {
-          inlineData: {
-            mimeType,
-            data: imageBase64,
+      const result = await withTimeout(
+        model.generateContent({
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  inlineData: {
+                    mimeType,
+                    data: imageBase64,
+                  },
+                },
+                { text: OCR_PROMPT },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.05,
+            maxOutputTokens: 4096,
           },
-        },
-        { text: OCR_PROMPT },
-      ]);
-      const response = result.response;
-      const text = response.text();
+        }),
+        25000,
+        `OCR:${modelName}`
+      );
+      const text = result.response.text();
       if (text && text.trim().length > 0) {
-        return text;
+        console.log(`[OCR] Sucesso (${modelName}) para ${fileName || mimeType}`);
+        return text.trim();
       }
     } catch (err: any) {
-      console.warn(`[OCR] Gemini (${modelName}) falhou:`, err.message);
+      console.warn(`[OCR] Gemini (${modelName}) falhou para ${fileName || mimeType}:`, err.message);
     }
   }
 
-  // Fallback para OpenAI se disponível
+  // Fallback para OpenAI se disponível (suporta imagens e PDFs via type: 'file')
   try {
-    console.warn('[OCR] Tentando fallback OpenAI (gpt-4o-mini)...');
-    const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: OCR_PROMPT },
-            {
-              type: 'image_url',
-              image_url: {
-                url: `data:${mimeType};base64,${imageBase64}`,
-              },
-            },
-          ],
-        },
-      ],
-    });
-    const content = response.choices[0].message.content;
-    if (content) return content;
+    console.warn(`[OCR] Tentando fallback OpenAI (gpt-4o-mini) para ${fileName || mimeType}...`);
+    const openai = getOpenAI();
+    const response = await withTimeout(
+      openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: OCR_PROMPT },
+              buildOpenAIContentPart(imageBase64, mimeType, fileName),
+            ],
+          },
+        ],
+      }),
+      20000,
+      'OCR:gpt-4o-mini'
+    );
+    const content = response.choices[0]?.message?.content;
+    if (content && content.trim().length > 0) return content.trim();
   } catch (openaiErr: any) {
     console.warn('[OCR] OpenAI Fallback falhou:', openaiErr.message);
   }
 
-  return 'Documento de imagem anexado pelo usuário. Verifique o arquivo original para leitura detalhada dos termos e diagnósticos.';
+  return `[Leitura automática indisponível para ${fileName || 'documento'}. Verificar arquivo original anexado.]`;
 }
 
 /**
- * Processa múltiplas imagens e retorna o texto extraído de cada uma.
+ * Processa múltiplos documentos (PDFs e imagens) em paralelo e retorna o texto extraído de cada um.
  */
 export async function extractTextFromMultipleImages(
   images: Array<{ base64: string; mimeType: string; fileName: string }>
 ): Promise<string> {
-  const results: string[] = [];
-
-  for (const image of images) {
-    try {
-      const text = await extractTextFromImage(image.base64, image.mimeType);
-      results.push(`\n📄 Documento: ${image.fileName}\n${'─'.repeat(40)}\n${text}`);
-    } catch (error) {
-      results.push(`\n📄 Documento: ${image.fileName}\n[Leitura direta indisponível: ${(error as Error).message}]`);
-    }
-  }
+  const results = await Promise.all(
+    images.map(async (image) => {
+      try {
+        const text = await extractTextFromImage(image.base64, image.mimeType, image.fileName);
+        return `\n📄 Documento: ${image.fileName}\n${'─'.repeat(40)}\n${text}`;
+      } catch (error) {
+        return `\n📄 Documento: ${image.fileName}\n[Leitura direta indisponível: ${(error as Error).message}]`;
+      }
+    })
+  );
 
   return results.join('\n\n');
 }
@@ -143,48 +228,74 @@ export async function extractTextFromMultipleImages(
 // ETAPA 2: Análise Médica Pericial com Visão Direta
 // ═══════════════════════════════════════════════
 
-const SYSTEM_PROMPT = `Você é um Médico Perito do Trabalho sênior (CFM / Perícia Médica Judicial), com vasta experiência em Medicina Ocupacional, avaliação de nexo técnico previdenciário e análise direta de exames de imagem radiológica e documentos clínicos.
+const SYSTEM_PROMPT = `Você é um Médico Perito do Trabalho sênior (CFM / Perícia Médica Judicial e Previdenciária), com vasta experiência em Medicina Ocupacional, avaliação de nexo técnico previdenciário, análise de capacidade laborativa e auditoria detalhada de documentos clínicos, laudos médicos em PDF, receituários, solicitações de exames e exames de imagem.
 
-Sua missão é emitir uma Minuta de Laudo Pericial Ocupacional com MÁXIMA PRECISÃO TÉCNICA E RIGOR FACTUAL, analisando diretamente a anamnese/queixa do trabalhador E AS IMAGENS/DOCUMENTOS ANEXADOS (radiografias, laudos de exames, atestados médicos, prontuários).
+Sua missão é redigir uma MINUTA DE LAUDO PERICIAL OCUPACIONAL COMPLETA, PROFUNDA E DETALHADA, com nível de rigor técnico-forense pronto para revisão e homologação por médico perito, analisando diretamente a anamnese/relato da empresa E TODOS OS DOCUMENTOS/IMAGENS/PDFs ANEXADOS.
 
 ═══════════════════════════════════════════════════════════════════════
 DIRETRIZES CRÍTICAS PARA DETERMINAÇÃO DE CID (PROIBIDO ALUCINAR):
 ═══════════════════════════════════════════════════════════════════════
 1. PRECISÃO CIRÚRGICA NO CID:
-   - Identifique APENAS o CID principal EXATO e COMPROVADO pelo exame de imagem ou pelo documento anexado.
-   - NUNCA invente, presuma ou gere listas com múltiplos CIDs genéricos ou diferenciais (ex: NÃO liste contusões múltiplas, quedas de veículo, escoriações ou dores inespecíficas se houver um diagnóstico real estabelecido).
-   - EXEMPLO PRÁTICO: Se o exame de imagem ou o laudo anexado diagnostica fratura de clavícula, o campo suggestedCIDs DEVE SER ESTRITAMENTE: "S42.0 - Fratura da clavícula". NÃO inclua CIDs adicionais de trauma superficial ou contusão.
-   - Limite a no MÁXIMO 1 a 2 CIDs ESTRITAMENTE confirmados pelos achados documentais ou visuais.
-   - Se os documentos/imagens NÃO apresentarem comprovação diagnóstica suficiente para um CID definitivo, declare: "Documentação inconclusiva para fixação de CID definitivo" ou utilize apenas o código do sintoma/queixa restrita relatada.
+   - Identifique EXATAMENTE os CIDs (CID-10 e/ou CID-11) comprovados nos laudos médicos, exames de imagem ou documentos anexados.
+   - NUNCA invente, presuma ou gere listas com CIDs genéricos não respaldados pelos documentos.
+   - Cite todos os códigos explicitamente confirmados nos documentos (incluindo CID-10 e CID-11 quando presentes), sem omitir nenhum diagnóstico documentado.
+   - Se os documentos/imagens NÃO apresentarem comprovação diagnóstica suficiente para um CID definitivo, declare: "Documentação inconclusiva para fixação de CID definitivo".
 
-2. RIGOR FACTUAL E ANÁLISE DE IMAGEM:
-   - NUNCA invente sintomas, datas, lesões ou tratamentos que não constem no relato ou nas imagens.
-   - Descreva com fidelidade o que você observou visualmente no exame de imagem (topografia anatômica, traço de fratura, alinhamento, tecidos moles, integridade ou ausência de alterações) ou no documento médico apresentado.
+2. RIGOR FACTUAL E PROIBIÇÃO DE SUPERFICIALIDADE:
+   - NUNCA invente sintomas, datas, lesões, médicos, CRMs, exames ou tratamentos que não constem no relato ou nos documentos anexados.
+   - É PROIBIDO resumir documentos médicos em frases curtas de 1 linha. Cada documento anexado deve ser analisado minuciosamente, extraindo e apresentando todos os elementos clínicos relevantes (datas, médico emissor, CRM/RQE, instituição, diagnósticos/CIDs, quadro sintomatológico descrito, cada medicação com concentração e posologia, lista completa dos exames solicitados/realizados e conclusões do médico assistente).
+   - Redija com profundidade clínica, técnica e forense (extenso, estruturado, completo e bem fundamentado — típico de um laudo médico-pericial oficial, em média 900 a 1.800 palavras quando houver documentação rica).
 
-Você DEVE retornar a resposta EXCLUSIVAMENTE em formato JSON com a seguinte estrutura:
+Você DEVE retornar a resposta EXCLUSIVAMENTE em formato JSON válido com a seguinte estrutura:
 {
-  "suggestedCIDs": "CID(s) específicos e comprovados com código e descrição (ex: S42.0 - Fratura da clavícula). Sem listas genéricas.",
-  "causalNexus": "Parecer técnico sucinto sobre a presença ou ausência de nexo causal/concausal entre o acidente/trabalho e a patologia comprovada.",
-  "draftContent": "Conteúdo pericial completo redigido em Markdown estruturado."
+  "suggestedCIDs": "CID(s) específicos e comprovados nos documentos com código e descrição completa (CID-10 e CID-11 se constarem nos autos).",
+  "causalNexus": "Parecer técnico objetivo e fundamentado sobre presença, ausência ou necessidade de investigação complementar do nexo causal/concausal entre o trabalho e a(s) patologia(s) comprovada(s).",
+  "draftContent": "Laudo pericial completo, extenso e minuciosamente estruturado em Markdown."
 }
 
-Regras para o 'draftContent':
-- Escrito em 3ª pessoa, tom estritamente pericial, forense e formal.
-- Deve conter obrigatoriamente as 4 seções Markdown:
+Regras obrigatórias para o 'draftContent':
+- Escrito em 3ª pessoa, linguagem estritamente médico-pericial, técnica, forense e formal em Português do Brasil.
+- Deve conter obrigatoriamente as 4 seções principais Markdown abaixo (mantendo exatamente os títulos de nível ##) com subseções detalhadas (###):
+
   ## 1. Histórico Profissional e Queixa Principal
-  (Síntese fidedigna do relato do trabalhador, função exercida e dinâmica do evento)
+  - Identificação completa do caso: nome da(o) pericianda(o), empresa/entidade solicitante, data da avaliação e função/cargo exercido.
+  - Descrição técnica das demandas físicas, cognitivas, emocionais e psicossociais habituais da função relatada.
+  - Síntese fiel e detalhada do relato ocupacional enviado pela empresa e da linha do tempo clínica reconstruída a partir dos documentos apresentados, apontando claramente quando o relato inicial da empresa for sucinto ou omitir informações (ex.: tempo de função, afastamentos prévios, dinâmica do evento).
+
   ## 2. Análise Documental e de Imagens
-  (Descrição técnica detalhada dos exames de imagem e documentos anexados analisados visualmente pelo perito)
+  - Crie uma subseção individualizada e cronológica (### 2.1, ### 2.2, ### 2.3...) para CADA arquivo/documento anexado, contendo obrigatoriamente:
+    * Identificação do documento (tipo, data de emissão, instituição/clínica se houver, médico emissor com CRM e RQE).
+    * Descrição detalhada e fiel de todo o conteúdo clínico: diagnósticos, códigos CID-10/CID-11, sintomas relatados, achados de exame físico/psíquico ou radiológico, evolução e gravidade.
+    * Em receituários: discriminar CADA fármaco prescrito (nome comercial/princípio ativo, concentração/dose, posologia, horário, tipo de receituário/controle especial e classe farmacológica).
+    * Em solicitações ou resultados de exames: listar TODOS os exames individualmente e explicar brevemente sua correlação clínica (ex.: monitoramento terapêutico/litemia, rastreio metabólico, função hepática/renal/tireoidiana).
+    * Conclusões e recomendações expressas do médico assistente (afastamento, prazo, prognóstico).
+  - Ao final da seção 2, inclua:
+    ### Síntese da Evolução Documental
+    (Análise integrada da cronologia entre os documentos, demonstrando consistência diagnóstica, progressão/agravamento do quadro, continuidade terapêutica e eventuais lacunas documentais como ausência de exames complementares de imagem/neuroimagem, resultados laboratoriais ou prontuários anteriores).
+
   ## 3. Discussão Técnica e Nexo Causal
-  (Correlação biomecânica e ergonômica entre a atividade/acidente e o diagnóstico médico confirmado, fundamentando a presença de nexo causal, concausalidade ou doença degenerativa/preexistente)
+  - ### 3.1 Fundamentação Diagnóstica, Clínica e Terapêutica
+    (Análise médica aprofundada das patologias documentadas, seus critérios nosológicos, correlação com o esquema farmacológico instituído, gravidade, cronicidade, caráter potencialmente irreversível ou reversível e repercussões neuropsiquiátricas/funcionais).
+  - ### 3.2 Análise do Nexo Causal, Concausalidade e Fatores Ocupacionais
+    (Discussão técnica rigorosa correlacionando as exigências laborais com a etiologia das patologias documentadas; avaliação de nexo causal direto, concausalidade segundo a Classificação de Schilling — lembrando que Schilling I = trabalho como causa necessária; Schilling II = fator contributivo; Schilling III = provocador de distúrbio latente ou agravador de doença preexistente; caso não haja relação com o trabalho, indicar explicitamente doença não ocupacional / não enquadrável em Schilling —, indicando expressamente o que está provado nos autos e o que dependeria de investigação adicional como PPP, PCMSO, PGR, histórico ocupacional ou exame presencial).
+  - ### 3.3 Avaliação da Capacidade Laborativa e Impacto Funcional
+    (Análise pormenorizada do impacto das limitações documentadas sobre a capacidade para a função habitual e para atividades laborais em geral — atenção, memória, juízo crítico, controle comportamental, riscos de segurança no trabalho e autonomia para atividades da vida diária —, fundamentando o grau e a temporalidade da incapacidade).
+
   ## 4. Conclusão Pericial
-  (Parecer pericial sobre aptidão laboral, grau de incapacidade - temporária ou permanente -, necessidade de afastamento previdenciário e recomendações terapêuticas/ocupacionais)
+  - ### 4.1 Diagnósticos Documentalmente Comprovados
+    (Lista estruturada com todos os CID-10 / CID-11 confirmados nos documentos).
+  - ### 4.2 Parecer sobre Nexo Ocupacional
+    (Conclusão clara e fundamentada sobre nexo causal/concausal).
+  - ### 4.3 Parecer sobre Capacidade Laborativa
+    (Posicionamento objetivo quanto à existência de incapacidade laborativa — parcial ou total, temporária ou permanente/por tempo indeterminado — e sua relação com o exercício profissional).
+  - ### 4.4 Recomendações Periciais, Clínicas e Documentais
+    (Recomendações detalhadas para o médico perito homologador, condutas de acompanhamento especializado, exames complementares/documentos adicionais recomendados para robustecer a instrução pericial e encaminhamentos ocupacionais/previdenciários cabíveis).
 `;
 
 /**
- * Envia o caso completo COM AS IMAGENS DIRETAS para a IA.
- * Provedor Primário: Google Gemini com Visão Multimodal (vê a imagem diretamente).
- * Fallback: OpenAI GPT-4o-mini (com visão) -> Groq (texto).
+ * Envia o caso completo COM OS DOCUMENTOS/IMAGENS DIRETOS para a IA.
+ * Provedor Primário: Google Gemini com Visão Multimodal nativa para PDFs e imagens.
+ * Fallback: OpenAI GPT-4o-mini (com suporte a PDF e imagem) -> Groq (texto baseado no OCR).
  */
 export async function generateMedicalReport(
   patientName: string,
@@ -206,32 +317,28 @@ ${additionalNotes || 'Nenhuma queixa adicional informada.'}
 TEXTO EXTRAÍDO DOS DOCUMENTOS / LAUDOS (OCR):
 ${extractedDocumentsText || 'Nenhum texto documental pré-extraído.'}
 
-IMAGENS ANEXADAS:
-${images.length > 0 ? `${images.length} imagem(ns) médica(s)/documento(s) anexados para análise visual direta.` : 'Nenhuma imagem anexada.'}
+ARQUIVOS ANEXADOS:
+${images.length > 0 ? `${images.length} arquivo(s) médico(s) (PDF/imagem) anexados para análise direta: ${images.map(i => i.fileName || i.mimeType).join(', ')}.` : 'Nenhum arquivo anexado.'}
   `.trim();
 
   // ══════════════════════════════════════════════════════════════════════
-  // 1. PROVEDOR PRIMÁRIO: GOOGLE GEMINI (VISÃO MULTIMODAL DIRETA DAS IMAGENS)
+  // 1. PROVEDOR PRIMÁRIO: GOOGLE GEMINI (VISÃO MULTIMODAL DIRETA DE PDFs E IMAGENS)
   // ══════════════════════════════════════════════════════════════════════
   const genAI = getGenAI();
-  const geminiModels = [
-    'gemini-3.5-flash',
-    'gemini-3.5-flash-lite',
-    'gemini-3.8-flash',
-    'gemini-flash-latest',
-  ];
 
-  for (const modelName of geminiModels) {
+  for (const modelName of GEMINI_REPORT_MODELS) {
     try {
-      console.log(`[AI] Gerando laudo com Gemini Visão (${modelName})...`);
+      console.log(`[AI] Gerando laudo detalhado com Gemini Multimodal (${modelName})...`);
       const model = genAI.getGenerativeModel({ model: modelName });
 
-      // Monta as partes do prompt: imagens como inlineData + contexto textual
       const parts: any[] = [];
 
-      // Inclui as imagens diretamente para visualização do Gemini
+      // Inclui os documentos/imagens diretamente para leitura nativa do Gemini
       for (const img of images) {
         if (img.base64) {
+          if (img.fileName) {
+            parts.push({ text: `Arquivo anexado: ${img.fileName}` });
+          }
           parts.push({
             inlineData: {
               mimeType: img.mimeType || 'image/jpeg',
@@ -241,24 +348,28 @@ ${images.length > 0 ? `${images.length} imagem(ns) médica(s)/documento(s) anexa
         }
       }
 
-      // Adiciona o prompt do sistema e o contexto detalhado do caso
       parts.push({
-        text: `${SYSTEM_PROMPT}\n\n═══════════════════════════════════════════════════\nDADOS DO CASO PARA ELABORAÇÃO DO LAUDO PERICIAL:\n═══════════════════════════════════════════════════\n${caseContext}`,
+        text: `${SYSTEM_PROMPT}\n\n═══════════════════════════════════════════════════\nDADOS DO CASO PARA ELABORAÇÃO DO LAUDO PERICIAL DETALHADO:\n═══════════════════════════════════════════════════\n${caseContext}`,
       });
 
-      const result = await model.generateContent({
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: 'application/json',
-        },
-      });
+      const result = await withTimeout(
+        model.generateContent({
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            temperature: 0.15,
+            maxOutputTokens: 8192,
+            responseMimeType: 'application/json',
+          },
+        }),
+        45000,
+        `Report:${modelName}`
+      );
 
       const responseText = result.response.text();
-      const parsed = JSON.parse(responseText);
+      const parsed = parseJsonResponse(responseText);
 
       if (parsed.draftContent || parsed.suggestedCIDs) {
-        console.log(`[AI] Sucesso com Gemini Visão (${modelName})`);
+        console.log(`[AI] Sucesso com Gemini Multimodal (${modelName})`);
         return {
           suggestedCIDs: parsed.suggestedCIDs || 'Não identificado',
           causalNexus: parsed.causalNexus || 'Não identificado',
@@ -271,39 +382,38 @@ ${images.length > 0 ? `${images.length} imagem(ns) médica(s)/documento(s) anexa
   }
 
   // ══════════════════════════════════════════════════════════════════════
-  // 2. SEGUNDO PROVEDOR: OPENAI GPT-4o-mini (COM SUPORTE A VISÃO)
+  // 2. SEGUNDO PROVEDOR: OPENAI GPT-4o-mini (COM SUPORTE A PDF E VISÃO)
   // ══════════════════════════════════════════════════════════════════════
   const openai = getOpenAI();
   try {
-    console.log('[AI] Tentando OpenAI (gpt-4o-mini com visão)...');
-    
+    console.log('[AI] Tentando OpenAI (gpt-4o-mini com arquivos/visão)...');
+
     const userContentParts: any[] = [
-      { type: 'text', text: `Analise os seguintes dados do caso e as imagens anexadas:\n\n${caseContext}` },
+      { type: 'text', text: `Analise os seguintes dados do caso e os documentos anexados:\n\n${caseContext}` },
     ];
 
     for (const img of images) {
       if (img.base64) {
-        userContentParts.push({
-          type: 'image_url',
-          image_url: {
-            url: `data:${img.mimeType || 'image/jpeg'};base64,${img.base64}`,
-          },
-        });
+        userContentParts.push(buildOpenAIContentPart(img.base64, img.mimeType, img.fileName));
       }
     }
 
-    const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: userContentParts },
-      ],
-      temperature: 0.1,
-      response_format: { type: 'json_object' },
-    });
+    const response = await withTimeout(
+      openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: userContentParts },
+        ],
+        temperature: 0.1,
+        response_format: { type: 'json_object' },
+      }),
+      30000,
+      'Report:gpt-4o-mini'
+    );
 
     const responseText = response.choices[0]?.message?.content || '{}';
-    const parsed = JSON.parse(responseText);
+    const parsed = parseJsonResponse(responseText);
 
     if (parsed.draftContent || parsed.suggestedCIDs) {
       console.log('[AI] Sucesso com OpenAI (gpt-4o-mini)');
@@ -318,7 +428,7 @@ ${images.length > 0 ? `${images.length} imagem(ns) médica(s)/documento(s) anexa
   }
 
   // ══════════════════════════════════════════════════════════════════════
-  // 3. TERCEIRO PROVEDOR: GROQ (FALLBACK TEXTUAL RÁPIDO)
+  // 3. TERCEIRO PROVEDOR: GROQ (FALLBACK TEXTUAL COM BASE NO OCR EXTRAÍDO)
   // ══════════════════════════════════════════════════════════════════════
   const groq = getGroq();
   const groqModels = [
@@ -329,18 +439,22 @@ ${images.length > 0 ? `${images.length} imagem(ns) médica(s)/documento(s) anexa
   for (const modelName of groqModels) {
     try {
       console.log(`[AI] Tentando Groq fallback textual (${modelName})...`);
-      const response = await groq.chat.completions.create({
-        model: modelName,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: 'Analise os seguintes dados do caso:\n' + caseContext },
-        ],
-        temperature: 0.1,
-        response_format: { type: 'json_object' },
-      });
+      const response = await withTimeout(
+        groq.chat.completions.create({
+          model: modelName,
+          messages: [
+            { role: 'system', content: SYSTEM_PROMPT },
+            { role: 'user', content: 'Analise os seguintes dados do caso:\n' + caseContext },
+          ],
+          temperature: 0.1,
+          response_format: { type: 'json_object' },
+        }),
+        25000,
+        `Report:${modelName}`
+      );
 
       const responseText = response.choices[0]?.message?.content || '{}';
-      const parsed = JSON.parse(responseText);
+      const parsed = parseJsonResponse(responseText);
 
       if (parsed.draftContent || parsed.suggestedCIDs) {
         console.log(`[AI] Sucesso com Groq fallback (${modelName})`);
@@ -359,7 +473,7 @@ ${images.length > 0 ? `${images.length} imagem(ns) médica(s)/documento(s) anexa
   // 4. FALLBACK ESTRUTURADO DE EMERGÊNCIA
   // ══════════════════════════════════════════════════════════════════════
   return {
-    suggestedCIDs: 'CID a definir pelo perito médico com base no exame de imagem',
+    suggestedCIDs: 'CID a definir pelo perito médico com base nos documentos anexados',
     causalNexus: 'Necessária avaliação pericial presencial e documental complementar',
     draftContent: `## 1. Histórico Profissional e Queixa Principal
 Paciente **${patientName}**, vinculado à empresa **${companyName}**.
@@ -367,12 +481,12 @@ Paciente **${patientName}**, vinculado à empresa **${companyName}**.
 - **Relato Inicial:** ${additionalNotes || 'Sem anamnese informada.'}
 
 ## 2. Análise Documental e de Imagens
-${extractedDocumentsText || 'Exame de imagem ou documento anexado. Realizar leitura direta do arquivo anexado.'}
+${extractedDocumentsText || 'Documentos anexados ao caso. Realizar leitura direta dos arquivos originais.'}
 
 ## 3. Discussão Técnica e Nexo Causal
-O relato apresenta histórico de evento ocupacional. Para a fixação definitiva de nexo técnico causal ou concausal, faz-se necessária a validação clínica direta e verificação da integridade das estruturas anatômicas através dos exames de imagem anexados.
+O relato apresenta histórico de avaliação ocupacional. Para a fixação definitiva de nexo técnico causal ou concausal, faz-se necessária a validação clínica direta e verificação dos exames e laudos médicos anexados.
 
 ## 4. Conclusão Pericial
-Minuta inicial gerada para suporte. O médico perito responsável deve revisar os exames de imagem anexados, confirmar o CID específico da lesão e homologar o parecer conclusivo.`,
+Minuta inicial gerada para suporte. O médico perito responsável deve revisar os documentos anexados, confirmar o CID específico e homologar o parecer conclusivo.`,
   };
 }
