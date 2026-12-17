@@ -15,33 +15,60 @@ enum Role {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  role      Role     @default(PARTNER)
-  crm       String?  // For DOCTOR (e.g. CRM/SP 123456)
-  specialty String?  // For DOCTOR (e.g. Medicina Ocupacional)
-  cnpj      String?  // For PARTNER (e.g. 00.000.000/0001-00)
-  tradeName String?  // Nome Fantasia
-  phone     String?  // Telefone
-  address            String?  // Logradouro, Bairro, Cidade/UF
-  mustChangePassword Boolean  @default(true)
-  createdAt          DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  cases     Case[]
+  id                 String             @id @default(cuid())
+  email              String             @unique
+  name               String?
+  role               Role               @default(PARTNER)
+  crm                String?            // For DOCTOR (e.g. CRM/SP 123456)
+  specialty          String?            // For DOCTOR (e.g. Medicina Ocupacional)
+  cnpj               String?            // For PARTNER (e.g. 00.000.000/0001-00)
+  tradeName          String?            // Nome Fantasia
+  phone              String?            // Telefone
+  address            String?            // Logradouro, Bairro, Cidade/UF
+  mustChangePassword Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  cases              Case[]
+  certificate        DoctorCertificate?
+  signedReports      Report[]           @relation("SignedReports")
+}
+
+model DoctorCertificate {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  encryptedPfx     String   // AES-256-GCM ciphertext (base64)
+  encryptionIv     String   // AES-256-GCM 12-byte IV (base64)
+  encryptionTag    String   // AES-256-GCM 16-byte auth tag (base64)
+  fileName         String
+  subjectCn        String
+  subjectCpf       String?
+  issuerCn         String
+  serialNumber     String
+  thumbprintSha256 String
+  validFrom        DateTime
+  validTo          DateTime
+  isIcpBrasil      Boolean  @default(false)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([validTo])
 }
 
 model Case {
-  id          String   @id @default(cuid())
+  id          String     @id @default(cuid())
   partnerId   String
-  partner     User     @relation(fields: [partnerId], references: [id])
-  status      String   @default("PENDING_DOCS") // PENDING_DOCS, PROCESSING_AI, PENDING_REVIEW, COMPLETED
+  partner     User       @relation(fields: [partnerId], references: [id])
+  status      String     @default("PENDING_DOCS") // PENDING_DOCS, PROCESSING_AI, PENDING_REVIEW, COMPLETED
   patientName String
   anamnesis   String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
   documents   Document[]
   report      Report?
+
+  @@index([partnerId])
 }
 
 model Document {
@@ -49,20 +76,35 @@ model Document {
   caseId    String
   case      Case     @relation(fields: [caseId], references: [id])
   type      String   // "LAUDO", "EXAME", "RECEITA"
-  url       String   // Local path or mock URL for MVP
+  url       String   // Supabase Storage URL
   createdAt DateTime @default(now())
+
+  @@index([caseId])
 }
 
 model Report {
-  id                 String   @id @default(cuid())
-  caseId             String   @unique
-  case               Case     @relation(fields: [caseId], references: [id])
-  suggestedCIDs      String?
-  causalNexus        String?
-  finalContent       String?  // The full text of the report
-  signedAt           DateTime?
-  signedByDoctorName String?
-  signedByDoctorCrm  String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id                    String    @id @default(cuid())
+  caseId                String    @unique
+  case                  Case      @relation(fields: [caseId], references: [id])
+  suggestedCIDs         String?
+  causalNexus           String?
+  finalContent          String?   // The full text of the report
+  signedAt              DateTime?
+  signedByDoctorId      String?
+  signedByDoctor        User?     @relation("SignedReports", fields: [signedByDoctorId], references: [id], onDelete: SetNull)
+  signedByDoctorName    String?
+  signedByDoctorCrm     String?
+  signedPdfUrl          String?   // URL do PDF PAdES assinado com Certificado A1
+  signatureType         String?   // A1_ICP_BRASIL | A1_SELF_SIGNED | SIMPLE_ELECTRONIC
+  signatureHash         String?   // SHA-256 do PDF assinado
+  signatureCode         String?   @unique // Código público de verificação (ex: ECO-2026-XXXXXXXX)
+  certificateSubject    String?   // Titular (CN) do certificado A1
+  certificateIssuer     String?   // Autoridade Certificadora (AC)
+  certificateSerial     String?   // Número de série do certificado
+  certificateThumbprint String?   // Impressão digital SHA-256 do certificado
+  certificateValidTo    DateTime? // Validade do certificado na data da assinatura
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([signedByDoctorId])
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { 
@@ -24,7 +24,11 @@ import {
   Clock, 
   Calendar, 
   Scale, 
-  Quote
+  Quote,
+  FileKey2,
+  Lock,
+  ShieldCheck,
+  AlertTriangle
 } from 'lucide-react';
 
 interface DocumentItem {
@@ -126,6 +130,41 @@ export default function ReviewClient({
   const [loading, setLoading] = useState(false);
   const [reprocessing, setReprocessing] = useState(false);
   const [previewDoc, setPreviewDoc] = useState<DocumentItem | null>(null);
+
+  // Certificado Digital A1 signing modal state
+  const [certStatus, setCertStatus] = useState<{
+    checked: boolean;
+    hasCertificate: boolean;
+    isExpired?: boolean;
+    isIcpBrasil?: boolean;
+    subjectCn?: string;
+    issuerCn?: string;
+    validTo?: string;
+  }>({ checked: false, hasCertificate: false });
+  const [showSignModal, setShowSignModal] = useState(false);
+  const [certPassword, setCertPassword] = useState('');
+  const [signError, setSignError] = useState('');
+
+  useEffect(() => {
+    fetch('/api/doctor/certificate')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.hasCertificate && data.certificate) {
+          setCertStatus({
+            checked: true,
+            hasCertificate: true,
+            isExpired: data.certificate.isExpired,
+            isIcpBrasil: data.certificate.isIcpBrasil,
+            subjectCn: data.certificate.subjectCn,
+            issuerCn: data.certificate.issuerCn,
+            validTo: data.certificate.validTo,
+          });
+        } else {
+          setCertStatus({ checked: true, hasCertificate: false });
+        }
+      })
+      .catch(() => setCertStatus({ checked: true, hasCertificate: false }));
+  }, []);
   
   // View mode: 'split' (50/50 comparison), 'standard' (35/65 edit focus), 'company' (full company view)
   const [viewMode, setViewMode] = useState<'split' | 'standard' | 'company'>('split');
@@ -201,23 +240,42 @@ export default function ReviewClient({
     }
   };
 
-  const handleSign = async () => {
+  const handleOpenSignModal = () => {
+    setSignError('');
+    setCertPassword('');
+    setShowSignModal(true);
+  };
+
+  const handleConfirmSign = async (allowWithoutA1 = false) => {
+    setSignError('');
+    if (!allowWithoutA1 && certStatus.hasCertificate && !certStatus.isExpired && !certPassword.trim()) {
+      setSignError('Digite a senha do seu Certificado Digital A1 para assinar o PDF.');
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch('/api/report/sign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ caseId: caseData.id, content })
+        body: JSON.stringify({
+          caseId: caseData.id,
+          content,
+          certificatePassword: allowWithoutA1 ? undefined : certPassword,
+          allowWithoutA1,
+        })
       });
+      const data = await res.json();
       if (res.ok) {
+        setShowSignModal(false);
         router.push('/doctor/dashboard');
         router.refresh();
       } else {
-        alert("Erro ao homologar laudo.");
+        setSignError(data.error || "Erro ao homologar e assinar laudo.");
       }
     } catch (e) {
       console.error(e);
-      alert("Erro de conexão ao homologar.");
+      setSignError("Erro de conexão ao homologar o laudo.");
     } finally {
       setLoading(false);
     }
@@ -629,10 +687,26 @@ export default function ReviewClient({
                 </div>
                 
                 {/* Doctor Stamp Banner */}
-                <div className="p-3.5 bg-[#111] border border-[#1e1e1e] rounded-lg flex gap-3 items-start">
-                  <CheckCircle2 className="w-5 h-5 text-[#10a37f] shrink-0 mt-0.5" />
-                  <div className="text-xs text-[#a3a3a3] leading-relaxed">
-                    <strong className="text-white">Autenticação e Assinatura Digital:</strong> O laudo será homologado com carimbo profissional de <span className="text-[#10a37f] font-semibold">{doctor?.name || 'Dr. Carlos Silva'}</span> ({doctor?.crm ? `CRM: ${doctor.crm}` : 'CRM Ativo'}). Ao homologar, o documento terá fé pública e validade jurídica imediata.
+                <div className="p-3.5 bg-[#111] border border-[#1e1e1e] rounded-lg flex gap-3 items-start justify-between">
+                  <div className="flex gap-3 items-start">
+                    <CheckCircle2 className="w-5 h-5 text-[#10a37f] shrink-0 mt-0.5" />
+                    <div className="text-xs text-[#a3a3a3] leading-relaxed">
+                      <strong className="text-white">Autenticação e Assinatura Digital A1:</strong> O laudo será homologado com carimbo profissional de <span className="text-[#10a37f] font-semibold">{doctor?.name || 'Médico Perito'}</span> ({doctor?.crm ? `CRM: ${doctor.crm}` : 'CRM Ativo'}).
+                      {certStatus.checked && (
+                        certStatus.hasCertificate && !certStatus.isExpired ? (
+                          <span className="block mt-1 text-[#34d399] font-medium">
+                            ✓ Certificado A1 pronto ({certStatus.isIcpBrasil ? 'ICP-Brasil' : 'A1'} — {certStatus.issuerCn}) • Assinatura criptográfica PAdES no PDF.
+                          </span>
+                        ) : (
+                          <span className="block mt-1 text-[#eab308]">
+                            ⚠ Nenhum Certificado Digital A1 ativo.{' '}
+                            <Link href="/doctor/settings" className="underline text-[#6CA1FF] hover:text-white">
+                              Cadastrar arquivo .pfx/.p12 em Configurações
+                            </Link>
+                          </span>
+                        )
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -649,20 +723,13 @@ export default function ReviewClient({
                 <button 
                   type="button" 
                   className="btn-primary px-6 py-2.5 rounded-lg text-sm font-semibold text-white flex items-center gap-2 shadow-lg shadow-[#10a37f]/10 disabled:opacity-50 disabled:cursor-not-allowed"
-                  onClick={handleSign} 
+                  onClick={handleOpenSignModal} 
                   disabled={loading}
                 >
-                  {loading ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Homologando e Assinando...
-                    </>
-                  ) : (
-                    <>
-                      <FileSignature className="w-4 h-4" />
-                      Homologar e Assinar Laudo
-                    </>
-                  )}
+                  <FileSignature className="w-4 h-4" />
+                  {certStatus.hasCertificate && !certStatus.isExpired
+                    ? 'Assinar com Certificado A1'
+                    : 'Homologar e Assinar Laudo'}
                 </button>
               </div>
 
@@ -672,6 +739,156 @@ export default function ReviewClient({
 
       </div>
       
+      {/* A1 Digital Certificate Signing Modal */}
+      {showSignModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !loading && setShowSignModal(false)}
+        >
+          <div
+            className="bg-[#141414] border border-[#262626] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-[#222] bg-[#111] flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#10a37f]/15 border border-[#10a37f]/30 flex items-center justify-center">
+                  <FileKey2 className="w-4 h-4 text-[#10a37f]" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white">Assinatura Digital de Laudo</h3>
+                  <p className="text-[11px] text-[#737373]">Certificado Digital A1 (PAdES / PKCS#7)</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setShowSignModal(false)}
+                className="p-1 text-[#737373] hover:text-white rounded-lg hover:bg-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              {signError && (
+                <div className="bg-[#ef4444]/10 border border-[#ef4444]/30 text-[#f87171] text-xs px-3.5 py-2.5 rounded-lg flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{signError}</span>
+                </div>
+              )}
+
+              {certStatus.hasCertificate && !certStatus.isExpired ? (
+                <>
+                  <div className="bg-[#0b1411] border border-[#16382a] rounded-xl p-3.5 text-xs space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] uppercase tracking-wider font-bold text-[#10a37f]">
+                        Certificado A1 Selecionado
+                      </span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#10a37f]/20 text-[#34d399]">
+                        {certStatus.isIcpBrasil ? 'ICP-Brasil' : 'A1'}
+                      </span>
+                    </div>
+                    <p className="text-white font-semibold">{certStatus.subjectCn}</p>
+                    <p className="text-[#888]">Emissor: {certStatus.issuerCn}</p>
+                    {certStatus.validTo && (
+                      <p className="text-[#73a38a]">
+                        Válido até {new Date(certStatus.validTo).toLocaleDateString('pt-BR')}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#a3a3a3] mb-1.5 flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 text-[#10a37f]" />
+                      Senha do Certificado Digital A1
+                    </label>
+                    <input
+                      type="password"
+                      autoFocus
+                      value={certPassword}
+                      onChange={(e) => setCertPassword(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !loading) {
+                          e.preventDefault();
+                          handleConfirmSign(false);
+                        }
+                      }}
+                      placeholder="Digite a senha do seu .pfx / .p12"
+                      className="w-full bg-[#0a0a0a] border border-[#262626] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-[#525252] focus:outline-none focus:border-[#10a37f]/60"
+                    />
+                    <p className="text-[11px] text-[#666] mt-1.5">
+                      O sistema gerará o PDF oficial no timbrado ECOCLINIC com a assinatura criptográfica A1 embutida e código de verificação público.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#222]">
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => setShowSignModal(false)}
+                      className="px-4 py-2 rounded-lg text-xs font-medium text-[#a3a3a3] hover:text-white hover:bg-white/5"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      disabled={loading || !certPassword.trim()}
+                      onClick={() => handleConfirmSign(false)}
+                      className="btn-primary px-5 py-2 rounded-lg text-xs font-semibold text-white flex items-center gap-2 disabled:opacity-50"
+                    >
+                      {loading ? (
+                        <>
+                          <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          Assinando PDF (PAdES)...
+                        </>
+                      ) : (
+                        <>
+                          <ShieldCheck className="w-4 h-4" />
+                          Assinar com Certificado A1
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="bg-[#eab308]/10 border border-[#eab308]/25 rounded-xl p-4 text-xs text-[#e5e5e5] space-y-2">
+                    <p className="font-semibold text-[#facc15] flex items-center gap-1.5">
+                      <AlertTriangle className="w-4 h-4" />
+                      {certStatus.isExpired
+                        ? 'Seu Certificado Digital A1 está expirado'
+                        : 'Nenhum Certificado Digital A1 cadastrado'}
+                    </p>
+                    <p className="text-[#a3a3a3] leading-relaxed">
+                      Para assinar PDFs criptograficamente com validade ICP-Brasil (PAdES), cadastre seu arquivo <code className="text-[#6CA1FF]">.pfx</code> ou <code className="text-[#6CA1FF]">.p12</code> em Configurações do Médico.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-2 pt-1">
+                    <Link
+                      href="/doctor/settings"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-[#1B72B8] hover:bg-[#155E99] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-all"
+                    >
+                      <FileKey2 className="w-4 h-4" />
+                      Cadastrar Certificado A1 (.pfx/.p12)
+                    </Link>
+
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => handleConfirmSign(true)}
+                      className="w-full inline-flex items-center justify-center gap-2 bg-[#1a1a1a] hover:bg-[#242424] border border-[#333] text-[#d4d4d4] text-xs font-medium px-4 py-2.5 rounded-lg transition-all disabled:opacity-50"
+                    >
+                      {loading ? 'Homologando...' : 'Continuar com assinatura eletrônica simples (sem A1)'}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Document Preview Modal */}
       {previewDoc && previewDoc.url && (
         <div 

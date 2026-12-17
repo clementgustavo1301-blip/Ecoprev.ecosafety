@@ -95,6 +95,39 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     }
 
     const isCompleted = caseData.status === 'COMPLETED';
+    const safeFileName = `Laudo_Ecoclinic_${(caseData.patientName || 'Paciente')
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, '_')}_${caseData.id.slice(-6).toUpperCase()}.pdf`;
+
+    // Se o laudo já possui PDF assinado criptograficamente com Certificado Digital A1 (PAdES),
+    // entrega diretamente o arquivo binário original intacto para preservar a validade da assinatura!
+    if (isCompleted && !isPreview && caseData.report.signedPdfUrl) {
+      try {
+        const pdfResponse = await fetch(caseData.report.signedPdfUrl, {
+          signal: AbortSignal.timeout(15000),
+        });
+        if (pdfResponse.ok) {
+          const pdfBytes = await pdfResponse.arrayBuffer();
+          const headers = new Headers({
+            'Content-Type': 'application/pdf',
+            'Content-Disposition': `inline; filename="${safeFileName}"`,
+            'Cache-Control': 'private, max-age=3600',
+          });
+          if (caseData.report.signatureCode) {
+            headers.set('X-Signature-Code', caseData.report.signatureCode);
+          }
+          if (caseData.report.signatureHash) {
+            headers.set('X-Signature-Hash', caseData.report.signatureHash);
+          }
+          return new NextResponse(pdfBytes, { status: 200, headers });
+        }
+      } catch (fetchErr) {
+        console.warn('[Download] Falha ao buscar PDF A1 assinado; usando fallback HTML:', fetchErr);
+      }
+    }
+
     const assets = getLetterheadAssets();
     const letterheadSvg = buildLetterheadSvg(assets);
     const safePatientName = escapeHtml(caseData.patientName?.trim());
@@ -111,12 +144,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const signedTimestamp = caseData.report.signedAt
       ? new Date(caseData.report.signedAt).toLocaleString('pt-BR')
       : new Date().toLocaleString('pt-BR');
-
-    const safeFileName = `Laudo_Ecoclinic_${(caseData.patientName || 'Paciente')
-      .trim()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-zA-Z0-9]+/g, '_')}_${caseData.id.slice(-6).toUpperCase()}.pdf`;
 
     const serializedMarkdown = JSON.stringify(caseData.report.finalContent || '').replace(/<\/script/gi, '<\\/script');
     const serializedSvg = JSON.stringify(letterheadSvg).replace(/<\/script/gi, '<\\/script');
