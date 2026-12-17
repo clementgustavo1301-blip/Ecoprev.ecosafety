@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 function escapeHtml(value: string | null | undefined): string {
   if (!value) return '';
@@ -12,73 +14,51 @@ function escapeHtml(value: string | null | undefined): string {
     .replace(/'/g, '&#39;');
 }
 
-function buildLetterheadSvg(): string {
-  // Exact A4 (210mm x 297mm) ECOCLINIC - Medicina do Trabalho letterhead in crisp vector SVG
-  // Transparent content zone (y: 28mm..268mm) so it stamps cleanly over every PDF page without hiding text
+interface LetterheadAssets {
+  logoDataUri: string;
+  watermarkDataUri: string;
+  contactDataUri: string;
+}
+
+let cachedAssets: LetterheadAssets | null = null;
+
+function getLetterheadAssets(): LetterheadAssets {
+  if (cachedAssets) return cachedAssets;
+
+  const logoBuf = readFileSync(join(process.cwd(), 'public', 'letterhead', 'ecoclinic-logo.png'));
+  const watermarkBuf = readFileSync(join(process.cwd(), 'public', 'letterhead', 'ecoclinic-watermark.png'));
+  const contactBuf = readFileSync(join(process.cwd(), 'public', 'letterhead', 'ecoclinic-contact.png'));
+
+  cachedAssets = {
+    logoDataUri: `data:image/png;base64,${logoBuf.toString('base64')}`,
+    watermarkDataUri: `data:image/png;base64,${watermarkBuf.toString('base64')}`,
+    contactDataUri: `data:image/png;base64,${contactBuf.toString('base64')}`,
+  };
+  return cachedAssets;
+}
+
+function buildLetterheadSvg(assets: LetterheadAssets): string {
+  // Exact A4 (210mm x 297mm) ECOCLINIC - Medicina do Trabalho letterhead using the official template assets & hex colors
   return `
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm">
-  <defs>
-    <style>
-      .eco-title { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-weight: 800; fill: #1B72B8; letter-spacing: 0.15px; }
-      .eco-sub { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-weight: 500; fill: #247AC0; letter-spacing: 0.48px; }
-      .contact-txt { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-weight: 400; fill: #1F2937; }
-      .contact-bold { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-weight: 700; fill: #111827; }
-    </style>
-  </defs>
+  <!-- TOP-LEFT 3 ROUNDED BLUE BARS (exact colors from official template) -->
+  <path d="M 0,0 L 133.5,0 A 7.6,7.6 0 0,1 125.9,7.6 L 0,7.6 Z" fill="#6CA1FF" />
+  <path d="M 0,7.6 L 109.5,7.6 A 3.9,3.9 0 0,1 109.5,15.4 L 0,15.4 Z" fill="#99BEFF" />
+  <path d="M 0,15.4 L 92.5,15.4 A 3.9,3.9 0 0,1 92.5,23.2 L 0,23.2 Z" fill="#D5E4FF" />
 
-  <!-- TOP-LEFT 3 ROUNDED BLUE BARS -->
-  <path d="M 0,0 L 133.5,0 A 7.6,7.6 0 0,1 125.9,7.6 L 0,7.6 Z" fill="#679BFF" />
-  <path d="M 0,7.6 L 109.5,7.6 A 3.9,3.9 0 0,1 109.5,15.4 L 0,15.4 Z" fill="#9BBFFF" />
-  <path d="M 0,15.4 L 92.5,15.4 A 3.9,3.9 0 0,1 92.5,23.2 L 0,23.2 Z" fill="#D4E4FF" />
+  <!-- TOP-RIGHT OFFICIAL ECOCLINIC LOGO -->
+  <image href="${assets.logoDataUri}" x="166.0" y="5.6" width="34.2" height="17.6" preserveAspectRatio="xMidYMid meet" />
 
-  <!-- TOP-RIGHT ECOCLINIC LOGO MARK + WORDMARK -->
-  <g transform="translate(162.5, 4.5)">
-    <!-- 3-petal stylized blue mark -->
-    <!-- Upper-right large tilted teardrop (above EC) -->
-    <path d="M 8.6,10.3 C 6.9,6.6 7.5,2.2 10.6,0.9 C 13.5,-0.3 16.4,1.6 16.1,4.8 C 15.8,7.6 12.1,9.4 8.6,10.3 Z" fill="#1B72B8" />
-    <!-- Middle-left smaller teardrop -->
-    <path d="M 7.6,10.7 C 4.7,10.6 2.1,9.0 2.3,6.9 C 2.5,5.1 4.5,4.6 6.2,5.9 C 7.5,7.0 7.7,9.0 7.6,10.7 Z" fill="#1B72B8" />
-    <!-- Lower-left droplet (left of ECOCLINIC) -->
-    <path d="M 7.8,11.3 C 4.8,11.9 2.0,13.6 2.3,16.1 C 2.6,18.2 5.0,18.7 6.8,17.3 C 8.4,16.0 8.5,13.3 7.8,11.3 Z" fill="#1B72B8" />
+  <!-- CENTER ULTRA-FAINT OFFICIAL ATOM WATERMARK -->
+  <image href="${assets.watermarkDataUri}" x="31.8" y="83.4" width="146.4" height="130.2" opacity="0.028" preserveAspectRatio="xMidYMid meet" />
 
-    <!-- Wordmark (spans x: 9.8..37.2 => page x: 172.3..199.7mm, 10mm right margin) -->
-    <text x="9.8" y="14.9" font-size="4.85" class="eco-title">ECOCLINIC</text>
-    <text x="10.0" y="17.3" font-size="1.48" class="eco-sub">MEDICINA DO TRABALHO</text>
-  </g>
-
-  <!-- CENTER ULTRA-FAINT ATOM WATERMARK -->
-  <g transform="translate(105, 148.5)" opacity="0.038" stroke="#4F97D8" fill="none" stroke-width="2.1">
-    <ellipse cx="0" cy="0" rx="64" ry="25" transform="rotate(30)" />
-    <ellipse cx="0" cy="0" rx="64" ry="25" transform="rotate(-30)" />
-    <ellipse cx="0" cy="0" rx="64" ry="25" transform="rotate(90)" />
-    <circle cx="0" cy="0" r="10.5" fill="#FFFFFF" stroke="#4F97D8" stroke-width="2.1" />
-    <!-- Orbital nodes -->
-    <circle cx="44" cy="-33" r="6.2" fill="#FFFFFF" stroke="#4F97D8" stroke-width="2" />
-    <circle cx="-55" cy="-18" r="6.2" fill="#FFFFFF" stroke="#4F97D8" stroke-width="2" />
-    <circle cx="11" cy="60" r="6.2" fill="#FFFFFF" stroke="#4F97D8" stroke-width="2" />
-  </g>
-
-  <!-- BOTTOM-LEFT CONTACT BLOCK -->
-  <g transform="translate(2.5, 270.8)">
-    <!-- Phone Row -->
-    <circle cx="1.6" cy="1.5" r="1.45" fill="#89B4FA" />
-    <path d="M 1.15,0.85 C 1.0,1.0 1.0,1.45 1.35,1.8 C 1.7,2.15 2.15,2.15 2.3,2.0 L 2.1,1.75 C 2.0,1.8 1.85,1.75 1.65,1.55 C 1.45,1.35 1.4,1.2 1.45,1.1 Z" fill="#FFFFFF" />
-    <text x="4.0" y="2.35" font-size="2.35" class="contact-txt">(84) 98624-1813</text>
-
-    <!-- Email Row -->
-    <circle cx="1.6" cy="5.5" r="1.45" fill="#89B4FA" />
-    <rect x="0.82" y="4.9" width="1.56" height="1.15" rx="0.18" fill="none" stroke="#FFFFFF" stroke-width="0.24" />
-    <path d="M 0.88,5.0 L 1.6,5.55 L 2.32,5.0" fill="none" stroke="#FFFFFF" stroke-width="0.24" />
-    <text x="4.0" y="6.35" font-size="2.35" class="contact-txt">ecoclinic.atendimento@gmail.com</text>
-
-    <!-- Address Row -->
-    <text x="0.3" y="10.4" font-size="2.35" class="contact-bold">Av. Francisco Mota, 645, Alto de S&#227;o Manoel &#8211; Mossor&#243;/RN</text>
-  </g>
+  <!-- BOTTOM-LEFT OFFICIAL CONTACT BLOCK -->
+  <image href="${assets.contactDataUri}" x="1.5" y="270.0" width="52.2" height="12.3" preserveAspectRatio="xMinYMid meet" />
 
   <!-- BOTTOM-RIGHT 2 ROUNDED BLUE BARS + FULL-WIDTH BOTTOM BAR -->
-  <path d="M 210,273.6 L 137.0,273.6 A 3.9,3.9 0 0,0 137.0,281.4 L 210,281.4 Z" fill="#D4E4FF" />
-  <path d="M 210,281.4 L 120.0,281.4 A 3.9,3.9 0 0,0 120.0,289.2 L 210,289.2 Z" fill="#9BBFFF" />
-  <rect x="0" y="289.2" width="210" height="7.8" fill="#679BFF" />
+  <path d="M 210,273.6 L 137.0,273.6 A 3.9,3.9 0 0,0 137.0,281.4 L 210,281.4 Z" fill="#D5E4FF" />
+  <path d="M 210,281.4 L 120.0,281.4 A 3.9,3.9 0 0,0 120.0,289.2 L 210,289.2 Z" fill="#99BEFF" />
+  <rect x="0" y="289.2" width="210" height="7.8" fill="#6CA1FF" />
 </svg>`.trim();
 }
 
@@ -115,7 +95,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     }
 
     const isCompleted = caseData.status === 'COMPLETED';
-    const letterheadSvg = buildLetterheadSvg();
+    const assets = getLetterheadAssets();
+    const letterheadSvg = buildLetterheadSvg(assets);
     const safePatientName = escapeHtml(caseData.patientName?.trim());
     const safePartnerName = escapeHtml(caseData.partner?.name || 'Não informada');
     const safeCids = escapeHtml(caseData.report.suggestedCIDs || 'Não especificado');
@@ -617,32 +598,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       <div class="a4-sheet" id="report-sheet">
         <!-- Faint Watermark (Screen Preview) -->
         <div class="screen-watermark" aria-hidden="true">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="430" height="430">
-            <g transform="translate(80, 80)" opacity="0.045" stroke="#4F97D8" fill="none" stroke-width="2.1">
-              <ellipse cx="0" cy="0" rx="64" ry="25" transform="rotate(30)" />
-              <ellipse cx="0" cy="0" rx="64" ry="25" transform="rotate(-30)" />
-              <ellipse cx="0" cy="0" rx="64" ry="25" transform="rotate(90)" />
-              <circle cx="0" cy="0" r="10.5" fill="#FFFFFF" stroke="#4F97D8" stroke-width="2.1" />
-              <circle cx="44" cy="-33" r="6.2" fill="#FFFFFF" stroke="#4F97D8" stroke-width="2" />
-              <circle cx="-55" cy="-18" r="6.2" fill="#FFFFFF" stroke="#4F97D8" stroke-width="2" />
-              <circle cx="11" cy="60" r="6.2" fill="#FFFFFF" stroke="#4F97D8" stroke-width="2" />
-            </g>
-          </svg>
+          <img src="${assets.watermarkDataUri}" alt="" style="width: 146.4mm; height: 130.2mm; opacity: 0.028; object-fit: contain;" />
         </div>
 
         <!-- Top Letterhead Art (Screen Preview) -->
         <div class="screen-header-art" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 29" width="100%" height="100%" preserveAspectRatio="xMidYMin meet">
-            <path d="M 0,0 L 133.5,0 A 7.6,7.6 0 0,1 125.9,7.6 L 0,7.6 Z" fill="#679BFF" />
-            <path d="M 0,7.6 L 109.5,7.6 A 3.9,3.9 0 0,1 109.5,15.4 L 0,15.4 Z" fill="#9BBFFF" />
-            <path d="M 0,15.4 L 92.5,15.4 A 3.9,3.9 0 0,1 92.5,23.2 L 0,23.2 Z" fill="#D4E4FF" />
-            <g transform="translate(162.5, 4.5)">
-              <path d="M 8.6,10.3 C 6.9,6.6 7.5,2.2 10.6,0.9 C 13.5,-0.3 16.4,1.6 16.1,4.8 C 15.8,7.6 12.1,9.4 8.6,10.3 Z" fill="#1B72B8" />
-              <path d="M 7.6,10.7 C 4.7,10.6 2.1,9.0 2.3,6.9 C 2.5,5.1 4.5,4.6 6.2,5.9 C 7.5,7.0 7.7,9.0 7.6,10.7 Z" fill="#1B72B8" />
-              <path d="M 7.8,11.3 C 4.8,11.9 2.0,13.6 2.3,16.1 C 2.6,18.2 5.0,18.7 6.8,17.3 C 8.4,16.0 8.5,13.3 7.8,11.3 Z" fill="#1B72B8" />
-              <text x="9.8" y="14.9" font-size="4.85" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="800" fill="#1B72B8" letter-spacing="0.15">ECOCLINIC</text>
-              <text x="10.0" y="17.3" font-size="1.48" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="500" fill="#247AC0" letter-spacing="0.48">MEDICINA DO TRABALHO</text>
-            </g>
+            <path d="M 0,0 L 133.5,0 A 7.6,7.6 0 0,1 125.9,7.6 L 0,7.6 Z" fill="#6CA1FF" />
+            <path d="M 0,7.6 L 109.5,7.6 A 3.9,3.9 0 0,1 109.5,15.4 L 0,15.4 Z" fill="#99BEFF" />
+            <path d="M 0,15.4 L 92.5,15.4 A 3.9,3.9 0 0,1 92.5,23.2 L 0,23.2 Z" fill="#D5E4FF" />
+            <image href="${assets.logoDataUri}" x="166.0" y="5.6" width="34.2" height="17.6" preserveAspectRatio="xMidYMid meet" />
           </svg>
         </div>
 
@@ -701,19 +666,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         <!-- Bottom Letterhead Art (Screen Preview) -->
         <div class="screen-footer-art" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 268 210 29" width="100%" height="100%" preserveAspectRatio="xMidYMax meet">
-            <g transform="translate(2.5, 270.8)">
-              <circle cx="1.6" cy="1.5" r="1.45" fill="#89B4FA" />
-              <path d="M 1.15,0.85 C 1.0,1.0 1.0,1.45 1.35,1.8 C 1.7,2.15 2.15,2.15 2.3,2.0 L 2.1,1.75 C 2.0,1.8 1.85,1.75 1.65,1.55 C 1.45,1.35 1.4,1.2 1.45,1.1 Z" fill="#FFFFFF" />
-              <text x="4.0" y="2.35" font-size="2.35" font-family="'Inter', 'Segoe UI', Arial, sans-serif" fill="#1F2937">(84) 98624-1813</text>
-              <circle cx="1.6" cy="5.5" r="1.45" fill="#89B4FA" />
-              <rect x="0.82" y="4.9" width="1.56" height="1.15" rx="0.18" fill="none" stroke="#FFFFFF" stroke-width="0.24" />
-              <path d="M 0.88,5.0 L 1.6,5.55 L 2.32,5.0" fill="none" stroke="#FFFFFF" stroke-width="0.24" />
-              <text x="4.0" y="6.35" font-size="2.35" font-family="'Inter', 'Segoe UI', Arial, sans-serif" fill="#1F2937">ecoclinic.atendimento@gmail.com</text>
-              <text x="0.3" y="10.4" font-size="2.35" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-weight="700" fill="#111827">Av. Francisco Mota, 645, Alto de S&#227;o Manoel &#8211; Mossor&#243;/RN</text>
-            </g>
-            <path d="M 210,273.6 L 137.0,273.6 A 3.9,3.9 0 0,0 137.0,281.4 L 210,281.4 Z" fill="#D4E4FF" />
-            <path d="M 210,281.4 L 120.0,281.4 A 3.9,3.9 0 0,0 120.0,289.2 L 210,289.2 Z" fill="#9BBFFF" />
-            <rect x="0" y="289.2" width="210" height="7.8" fill="#679BFF" />
+            <image href="${assets.contactDataUri}" x="1.5" y="270.0" width="52.2" height="12.3" preserveAspectRatio="xMinYMid meet" />
+            <path d="M 210,273.6 L 137.0,273.6 A 3.9,3.9 0 0,0 137.0,281.4 L 210,281.4 Z" fill="#D5E4FF" />
+            <path d="M 210,281.4 L 120.0,281.4 A 3.9,3.9 0 0,0 120.0,289.2 L 210,289.2 Z" fill="#99BEFF" />
+            <rect x="0" y="289.2" width="210" height="7.8" fill="#6CA1FF" />
           </svg>
         </div>
       </div>
