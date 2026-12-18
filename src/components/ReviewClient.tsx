@@ -399,20 +399,20 @@ export default function ReviewClient({
 
   return (
     <div className="flex flex-col gap-5 w-full">
-      {/* Barra de controle sticky */}
-      <div className="sticky top-14 lg:top-3 z-20 surface-sheet rounded-xl p-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-3">
+      {/* Barra de controle sticky translúcida */}
+      <div className="sticky top-14 lg:top-3 z-20 glass-chrome border border-[#0f172a]/[0.08] shadow-[0_4px_20px_-6px_rgba(15,23,42,0.08)] rounded-xl p-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"
           aria-label="Modo de visualização"
-          className="inline-flex items-center gap-1 bg-[#f1f5f9] p-1 rounded-lg border border-[#dce4ee]"
+          className="inline-flex items-center gap-1 bg-[#f1f5f9] p-1 rounded-lg border border-[#0f172a]/[0.08]"
         >
           <button
             type="button"
             onClick={() => setViewMode('split')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 border active:scale-[0.97] transition-[transform,background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] ${
               viewMode === 'split'
-                ? 'bg-white text-[#124e82] shadow-sm border border-[#dce4ee]'
-                : 'text-[#475569] hover:text-[#0f172a]'
+                ? 'bg-white text-[#124e82] shadow-2xs border-[#0f172a]/[0.08]'
+                : 'border-transparent text-[#475569] hover:text-[#0f172a]'
             }`}
           >
             <Columns2 className="w-3.5 h-3.5 text-[#1b72b8]" />
@@ -421,10 +421,10 @@ export default function ReviewClient({
           <button
             type="button"
             onClick={() => setViewMode('standard')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 border active:scale-[0.97] transition-[transform,background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] ${
               viewMode === 'standard'
-                ? 'bg-white text-[#124e82] shadow-sm border border-[#dce4ee]'
-                : 'text-[#475569] hover:text-[#0f172a]'
+                ? 'bg-white text-[#124e82] shadow-2xs border-[#0f172a]/[0.08]'
+                : 'border-transparent text-[#475569] hover:text-[#0f172a]'
             }`}
           >
             <Maximize2 className="w-3.5 h-3.5 text-[#1b72b8]" />
@@ -433,10 +433,10 @@ export default function ReviewClient({
           <button
             type="button"
             onClick={() => setViewMode('company')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-all ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 border active:scale-[0.97] transition-[transform,background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] ${
               viewMode === 'company'
-                ? 'bg-white text-[#124e82] shadow-sm border border-[#dce4ee]'
-                : 'text-[#475569] hover:text-[#0f172a]'
+                ? 'bg-white text-[#124e82] shadow-2xs border-[#0f172a]/[0.08]'
+                : 'border-transparent text-[#475569] hover:text-[#0f172a]'
             }`}
           >
             <Building2 className="w-3.5 h-3.5 text-[#b45309]" />
@@ -895,14 +895,14 @@ export default function ReviewClient({
       {/* ═════════ MODAL DE ASSINATURA DIGITAL A1 ═════════ */}
       {showSignModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#0f172a]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0f172a]/50 backdrop-blur-[2px] flex items-center justify-center p-4 modal-backdrop"
           onClick={() => !loading && setShowSignModal(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="sign-modal-title"
-            className="bg-white border border-[#cbd5e1] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
+            className="bg-white border border-[#0f172a]/10 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden modal-panel overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="h-1.5 eco-stripe-bar w-full" />
@@ -1088,13 +1088,13 @@ export default function ReviewClient({
       {/* ═════════ MODAL DE VISUALIZAÇÃO DE ANEXO ═════════ */}
       {previewDoc && previewDoc.url && (
         <div
-          className="fixed inset-0 z-50 bg-[#0f172a]/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#0f172a]/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6 modal-backdrop"
           onClick={() => setPreviewDoc(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-white border border-[#cbd5e1] rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden"
+            className="bg-white border border-[#0f172a]/10 rounded-2xl w-full max-w-5xl max-h-[92vh] supports-[height:100dvh]:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden modal-panel overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-5 py-3.5 border-b border-[#e2e8f0] bg-[#f8fafc] flex items-center justify-between gap-3">

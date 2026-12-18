@@ -292,7 +292,7 @@ function LandingContent() {
       desc: "Centralize atestados, receitas e exames de colaboradores em um único canal e receba relatórios padronizados para apoiar decisões de afastamento e retorno.",
       points: [
         "Envio simples de dossiês em PDF ou imagem",
-        "Fim da perda de documentos em e-mails e planilhas",
+        "Sem documentos perdidos em e-mails",
         "Histórico organizado e acesso rápido aos laudos",
       ],
     },
@@ -338,7 +338,7 @@ function LandingContent() {
       <div className="h-1.5 eco-stripe-bar w-full" />
 
       {/* ═══════════ NAVBAR ═══════════ */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#dce4ee]">
+      <header className="sticky top-0 z-30 glass-chrome border-b border-[#0f172a]/[0.08] pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
           <a href="#topo" className="flex items-center gap-3 min-w-0">
             <img
@@ -396,13 +396,22 @@ function LandingContent() {
           {/* Coluna esquerda — Proposta de valor comercial */}
           <div className="lg:col-span-7 space-y-7 pt-2">
             <div className="space-y-4">
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[#124e82] bg-[#ebf3fc] border border-[#c7ddf7] px-3 py-1 rounded-full">
+              <span
+                className="hero-enter inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[#124e82] bg-[#ebf3fc] border border-[#c7ddf7] px-3 py-1 rounded-full"
+                style={{ ["--enter-delay" as string]: "0ms" }}
+              >
                 Ecoclinic Medicina do Trabalho
               </span>
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0f172a] tracking-[-0.03em] leading-[1.08] max-w-2xl">
+              <h1
+                className="hero-enter text-3xl sm:text-5xl font-extrabold text-[#0f172a] tracking-[-0.03em] leading-[1.08] max-w-2xl"
+                style={{ ["--enter-delay" as string]: "45ms" }}
+              >
                 Agilidade e rigor técnico na emissão de pareceres médico-periciais.
               </h1>
-              <p className="text-base sm:text-[17px] text-[#475569] leading-relaxed max-w-xl">
+              <p
+                className="hero-enter text-base sm:text-[17px] text-[#475569] leading-relaxed max-w-[60ch]"
+                style={{ ["--enter-delay" as string]: "85ms" }}
+              >
                 Do envio dos exames à entrega do laudo finalizado. O EcoPrev centraliza
                 dossiês clínicos, elimina o retrabalho na triagem e oferece previsibilidade
                 para escritórios de advocacia, empresas e equipes de RH.
@@ -410,7 +419,10 @@ function LandingContent() {
             </div>
 
             {/* CTAs comerciais principais */}
-            <div className="flex flex-wrap items-center gap-3.5">
+            <div
+              className="hero-enter flex flex-wrap items-center gap-3.5"
+              style={{ ["--enter-delay" as string]: "120ms" }}
+            >
               <a
                 href={whatsappUrl}
                 target="_blank"
@@ -430,9 +442,12 @@ function LandingContent() {
             </div>
 
             {/* Diferenciais de valor */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-2xl pt-1">
-              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 space-y-2">
-                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center">
+            <div
+              className="hero-enter grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-2xl pt-1"
+              style={{ ["--enter-delay" as string]: "160ms" }}
+            >
+              <div className="surface-sheet rounded-xl p-4 space-y-2">
+                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center shrink-0">
                   <Clock className="w-[18px] h-[18px]" />
                 </div>
                 <h2 className="text-sm font-bold text-[#0f172a]">Menos retrabalho</h2>
@@ -441,8 +456,8 @@ function LandingContent() {
                 </p>
               </div>
 
-              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 space-y-2">
-                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center">
+              <div className="surface-sheet rounded-xl p-4 space-y-2">
+                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center shrink-0">
                   <FileText className="w-[18px] h-[18px]" />
                 </div>
                 <h2 className="text-sm font-bold text-[#0f172a]">Padrão pericial</h2>
@@ -451,8 +466,8 @@ function LandingContent() {
                 </p>
               </div>
 
-              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 space-y-2">
-                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center">
+              <div className="surface-sheet rounded-xl p-4 space-y-2">
+                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center shrink-0">
                   <FolderCheck className="w-[18px] h-[18px]" />
                 </div>
                 <h2 className="text-sm font-bold text-[#0f172a]">Gestão centralizada</h2>
@@ -464,7 +479,11 @@ function LandingContent() {
           </div>
 
           {/* Coluna direita — Card de Login / Primeiro Acesso */}
-          <div id="acesso" className="lg:col-span-5 scroll-mt-24">
+          <div
+            id="acesso"
+            className="hero-enter lg:col-span-5 scroll-mt-24"
+            style={{ ["--enter-delay" as string]: "65ms" }}
+          >
             <div className="surface-elevated rounded-2xl overflow-hidden">
               <div className="h-1.5 eco-stripe-bar w-full" />
 
@@ -492,12 +511,18 @@ function LandingContent() {
 
                 {!onboardingMode ? (
                   <>
-                    {/* Seletor de perfil único e claro */}
+                    {/* Seletor de perfil com indicador deslizante via transform (zero layout shift) */}
                     <div
                       role="tablist"
                       aria-label="Perfil de acesso"
-                      className="grid grid-cols-2 gap-1.5 p-1 bg-[#f1f5f9] border border-[#dce4ee] rounded-xl mb-5"
+                      className="relative grid grid-cols-2 p-1 bg-[#f1f5f9] border border-[#0f172a]/[0.08] rounded-xl mb-5"
                     >
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-white shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.06)] transition-transform duration-200 ease-[var(--ease-out)] ${
+                          activeRole === "DOCTOR" ? "translate-x-full" : "translate-x-0"
+                        }`}
+                      />
                       <button
                         type="button"
                         role="tab"
@@ -506,13 +531,13 @@ function LandingContent() {
                           setActiveRole("PARTNER");
                           setErrorMsg("");
                         }}
-                        className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-[13px] font-semibold transition-all ${
+                        className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-[13px] font-semibold transition-colors duration-150 ${
                           activeRole === "PARTNER"
-                            ? "bg-white text-[#124e82] shadow-sm border border-[#dce4ee]"
+                            ? "text-[#124e82]"
                             : "text-[#475569] hover:text-[#0f172a]"
                         }`}
                       >
-                        <Building2 className="w-4 h-4 text-[#1b72b8]" />
+                        <Building2 className="w-4 h-4 text-[#1b72b8] shrink-0" />
                         <span>Empresa parceira</span>
                       </button>
                       <button
@@ -523,13 +548,13 @@ function LandingContent() {
                           setActiveRole("DOCTOR");
                           setErrorMsg("");
                         }}
-                        className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-[13px] font-semibold transition-all ${
+                        className={`relative z-10 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-[13px] font-semibold transition-colors duration-150 ${
                           activeRole === "DOCTOR"
-                            ? "bg-white text-[#124e82] shadow-sm border border-[#dce4ee]"
+                            ? "text-[#124e82]"
                             : "text-[#475569] hover:text-[#0f172a]"
                         }`}
                       >
-                        <Stethoscope className="w-4 h-4 text-[#1b72b8]" />
+                        <Stethoscope className="w-4 h-4 text-[#1b72b8] shrink-0" />
                         <span>Médico perito</span>
                       </button>
                     </div>
@@ -545,6 +570,11 @@ function LandingContent() {
                         <input
                           id="login-email"
                           type="email"
+                          inputMode="email"
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          enterKeyHint="next"
                           required
                           className="input-field"
                           value={email}
@@ -565,6 +595,7 @@ function LandingContent() {
                           <input
                             id="login-password"
                             type={showPassword ? "text" : "password"}
+                            enterKeyHint="go"
                             required
                             className="input-field pr-11"
                             value={password}
@@ -692,6 +723,7 @@ function LandingContent() {
                             <div className="flex gap-2">
                               <input
                                 type="text"
+                                inputMode="numeric"
                                 required
                                 className="input-field font-mono flex-1"
                                 value={partnerCnpj}
@@ -1074,14 +1106,14 @@ function LandingContent() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-white text-[#124e82] hover:bg-[#f0f7ff] font-bold text-sm px-6 py-3 rounded-xl shadow-md transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 bg-white text-[#124e82] hover:bg-[#f0f7ff] active:scale-[0.97] font-bold text-sm px-6 py-3 rounded-xl shadow-md transition-[transform,background-color] duration-150 ease-[var(--ease-out)] whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>Chamar no WhatsApp</span>
               </a>
               <a
                 href="mailto:ecoclinic.atendimento@gmail.com?subject=Interesse%20no%20EcoPrev"
-                className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold text-sm px-6 py-3 rounded-xl transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 active:scale-[0.97] border border-white/30 text-white font-semibold text-sm px-6 py-3 rounded-xl transition-[transform,background-color] duration-150 ease-[var(--ease-out)] whitespace-nowrap"
               >
                 <Mail className="w-4 h-4" />
                 <span>Enviar e-mail</span>
@@ -1150,6 +1182,10 @@ function LandingContent() {
               <input
                 id="footer-verify-code"
                 type="text"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="search"
                 value={verifyCode}
                 onChange={(e) => setVerifyCode(e.target.value.toUpperCase())}
                 placeholder="ECO-2026-XXXXXXXX"
@@ -1158,7 +1194,7 @@ function LandingContent() {
               <button
                 type="submit"
                 disabled={!verifyCode.trim()}
-                className="px-2.5 py-1 rounded-md border border-[#cbd5e1] bg-white hover:bg-[#ebf3fc] hover:border-[#c7ddf7] hover:text-[#124e82] font-semibold text-[#334155] transition-colors disabled:opacity-45"
+                className="px-2.5 py-1 rounded-md border border-[#cbd5e1] bg-white hover:bg-[#ebf3fc] hover:border-[#c7ddf7] hover:text-[#124e82] active:scale-[0.96] font-semibold text-[#334155] transition-[transform,background-color,border-color,color] duration-150 ease-[var(--ease-out)] disabled:opacity-45"
               >
                 OK
               </button>
