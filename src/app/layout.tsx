@@ -20,7 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "EcoPrev — Ecoclinic Medicina do Trabalho",
   description:
-    "Plataforma de perícia médica documental, emissão de laudos ocupacionais e assinatura digital A1 ICP-Brasil.",
+    "Plataforma de perícia médica documental e emissão de pareceres ocupacionais da Ecoclinic Medicina do Trabalho.",
 };
 
 export default function RootLayout({

@@ -3,7 +3,6 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ShieldCheck,
   Stethoscope,
   Lock,
   Building2,
@@ -13,13 +12,15 @@ import {
   Phone,
   Mail,
   ArrowLeft,
+  ArrowRight,
   UserCheck,
   Eye,
   EyeOff,
-  FileKey2,
-  Columns2,
-  ScanSearch,
-  QrCode,
+  Clock,
+  FileText,
+  FolderCheck,
+  Scale,
+  MessageCircle,
   AlertCircle,
 } from "lucide-react";
 
@@ -269,26 +270,65 @@ function LandingContent() {
     router.push(`/verificar/${encodeURIComponent(cleaned)}`);
   };
 
+  const whatsappUrl =
+    "https://wa.me/5584986241813?text=Ol%C3%A1!%20Gostaria%20de%20conhecer%20a%20plataforma%20EcoPrev%20da%20Ecoclinic.";
+
+  const audienceProfiles = [
+    {
+      icon: Scale,
+      title: "Escritórios de advocacia",
+      subtitle: "Atuação previdenciária e trabalhista",
+      desc: "Organize prontuários extensos com rapidez e conte com pareceres médicos técnicos e bem fundamentados para apoiar demandas administrativas e judiciais.",
+      points: [
+        "Linha do tempo clínica clara e cronológica",
+        "Análise objetiva de CID-10/CID-11 e incapacidade",
+        "Acompanhamento de cada caso por protocolo",
+      ],
+    },
+    {
+      icon: Building2,
+      title: "Empresas e RH",
+      subtitle: "Gestão de saúde ocupacional",
+      desc: "Centralize atestados, receitas e exames de colaboradores em um único canal e receba relatórios padronizados para apoiar decisões de afastamento e retorno.",
+      points: [
+        "Envio simples de dossiês em PDF ou imagem",
+        "Fim da perda de documentos em e-mails e planilhas",
+        "Histórico organizado e acesso rápido aos laudos",
+      ],
+    },
+    {
+      icon: Stethoscope,
+      title: "Médicos peritos",
+      subtitle: "Produtividade com autonomia clínica",
+      desc: "Dedique tempo ao raciocínio médico em vez de digitar documentos repetitivos. Revise os anexos lado a lado com a minuta estruturada e finalize com segurança.",
+      points: [
+        "Triagem automática de datas, CRM e medicações",
+        "Edição livre com decisão 100% do especialista",
+        "Emissão padronizada no timbrado oficial",
+      ],
+    },
+  ];
+
   const workflowSteps = [
     {
       num: "1",
-      title: "Envio em protocolo único",
-      desc: "A empresa ou escritório cadastra o colaborador, registra o relato ocupacional e anexa todos os laudos em PDF, receitas e exames.",
+      title: "Envio rápido do dossiê",
+      desc: "Cadastre o colaborador, registre o relato ocupacional e anexe laudos, receitas e exames em PDF ou imagem em um único protocolo.",
     },
     {
       num: "2",
-      title: "Leitura e triagem documental",
-      desc: "O sistema lê os PDFs multipágina e imagens em paralelo, identifica datas, CRM, medicações e CIDs, e monta a minuta pericial cronológica.",
+      title: "Organização e triagem inteligente",
+      desc: "A plataforma lê os documentos enviados e estrutura datas, médicos assistentes, medicações e CIDs em uma linha do tempo clínica pronta para análise.",
     },
     {
       num: "3",
-      title: "Revisão médica lado a lado",
-      desc: "O médico perito compara o dossiê original com a minuta editável na mesma tela, ajusta qualquer trecho e decide com autonomia total.",
+      title: "Revisão médica especializada",
+      desc: "O médico do trabalho compara os arquivos originais com a minuta estruturada, aprofunda a avaliação técnica e define o parecer com total autonomia.",
     },
     {
       num: "4",
-      title: "PDF timbrado com assinatura A1",
-      desc: "Na homologação, o laudo é gerado no papel timbrado oficial da Ecoclinic com assinatura PAdES ICP-Brasil e QR Code de verificação pública.",
+      title: "Entrega do parecer oficial",
+      desc: "O laudo é liberado no painel da empresa no papel timbrado da Ecoclinic, pronto para uso corporativo, previdenciário ou jurídico.",
     },
   ];
 
@@ -313,21 +353,26 @@ function LandingContent() {
           </a>
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#475569]">
+            <a href="#para-quem" className="hover:text-[#1b72b8] transition-colors">
+              Para quem é
+            </a>
             <a href="#como-funciona" className="hover:text-[#1b72b8] transition-colors">
               Como funciona
             </a>
-            <a href="#validar" className="hover:text-[#1b72b8] transition-colors">
-              Validar laudo
+            <a href="#contato" className="hover:text-[#1b72b8] transition-colors">
+              Contato
             </a>
           </nav>
 
           <a
-            href="#validar"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#124e82] bg-[#ebf3fc] hover:bg-[#dceafb] border border-[#c7ddf7] px-3 sm:px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0"
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary inline-flex items-center gap-2 text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-lg whitespace-nowrap shrink-0"
           >
-            <QrCode className="w-4 h-4 text-[#1b72b8]" />
-            <span className="sm:hidden">Validar</span>
-            <span className="hidden sm:inline">Validar documento</span>
+            <MessageCircle className="w-4 h-4" />
+            <span className="sm:hidden">Falar conosco</span>
+            <span className="hidden sm:inline">Solicitar demonstração</span>
           </a>
         </div>
       </header>
@@ -348,64 +393,72 @@ function LandingContent() {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start lg:items-center">
-          {/* Coluna esquerda — Proposta objetiva */}
+          {/* Coluna esquerda — Proposta de valor comercial */}
           <div className="lg:col-span-7 space-y-7 pt-2">
             <div className="space-y-4">
-              <p className="text-sm font-semibold text-[#1b72b8]">
+              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-[#124e82] bg-[#ebf3fc] border border-[#c7ddf7] px-3 py-1 rounded-full">
                 Ecoclinic Medicina do Trabalho
-              </p>
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0f172a] tracking-[-0.03em] leading-[1.09] max-w-2xl">
-                Perícias médicas documentais com rigor técnico e assinatura ICP-Brasil.
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0f172a] tracking-[-0.03em] leading-[1.08] max-w-2xl">
+                Agilidade e rigor técnico na emissão de pareceres médico-periciais.
               </h1>
               <p className="text-base sm:text-[17px] text-[#475569] leading-relaxed max-w-xl">
-                A empresa envia os documentos em um único protocolo, a plataforma organiza
-                cada laudo, exame e receita em uma minuta estruturada, e o médico perito
-                revisa lado a lado para homologar em PDF com certificado digital A1.
+                Do envio dos exames à entrega do laudo finalizado. O EcoPrev centraliza
+                dossiês clínicos, elimina o retrabalho na triagem e oferece previsibilidade
+                para escritórios de advocacia, empresas e equipes de RH.
               </p>
             </div>
 
-            {/* Grade de garantias do sistema */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-2xl">
-              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center shrink-0">
-                  <ScanSearch className="w-[18px] h-[18px]" />
+            {/* CTAs comerciais principais */}
+            <div className="flex flex-wrap items-center gap-3.5">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary inline-flex items-center gap-2 text-sm font-semibold px-5 py-3 rounded-xl"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Falar com a equipe comercial</span>
+              </a>
+              <a
+                href="#como-funciona"
+                className="btn-secondary inline-flex items-center gap-2 text-sm font-semibold px-5 py-3 rounded-xl"
+              >
+                <span>Ver como funciona</span>
+                <ArrowRight className="w-4 h-4 text-[#1b72b8]" />
+              </a>
+            </div>
+
+            {/* Diferenciais de valor */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-2xl pt-1">
+              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 space-y-2">
+                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center">
+                  <Clock className="w-[18px] h-[18px]" />
                 </div>
-                <div>
-                  <h2 className="text-sm font-bold text-[#0f172a]">
-                    Leitura nativa de PDFs
-                  </h2>
-                  <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
-                    Extrai datas, médicos, CRM, medicações, exames e CID-10/CID-11 em paralelo.
-                  </p>
-                </div>
+                <h2 className="text-sm font-bold text-[#0f172a]">Menos retrabalho</h2>
+                <p className="text-xs text-[#475569] leading-relaxed">
+                  Exames, laudos e receitas organizados em ordem cronológica sem triagem manual.
+                </p>
               </div>
 
-              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center shrink-0">
-                  <Columns2 className="w-[18px] h-[18px]" />
+              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 space-y-2">
+                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center">
+                  <FileText className="w-[18px] h-[18px]" />
                 </div>
-                <div>
-                  <h2 className="text-sm font-bold text-[#0f172a]">
-                    Auditoria lado a lado
-                  </h2>
-                  <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
-                    Dossiê original à esquerda e minuta editável à direita. O médico decide tudo.
-                  </p>
-                </div>
+                <h2 className="text-sm font-bold text-[#0f172a]">Padrão pericial</h2>
+                <p className="text-xs text-[#475569] leading-relaxed">
+                  Pareceres completos com CID-10/CID-11, nexo causal e capacidade laborativa.
+                </p>
               </div>
 
-              <div className="sm:col-span-2 bg-white border border-[#dce4ee] rounded-xl p-4 flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-[#ecfdf5] text-[#0b8765] flex items-center justify-center shrink-0">
-                  <FileKey2 className="w-[18px] h-[18px]" />
+              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 space-y-2">
+                <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center">
+                  <FolderCheck className="w-[18px] h-[18px]" />
                 </div>
-                <div>
-                  <h2 className="text-sm font-bold text-[#0f172a]">
-                    Certificado A1 (PAdES)
-                  </h2>
-                  <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
-                    Assinatura PKCS#7 embutida no PDF, verificável no Adobe Reader e no ITI.
-                  </p>
-                </div>
+                <h2 className="text-sm font-bold text-[#0f172a]">Gestão centralizada</h2>
+                <p className="text-xs text-[#475569] leading-relaxed">
+                  Acompanhe cada solicitação do envio à entrega em um único painel organizado.
+                </p>
               </div>
             </div>
           </div>
@@ -556,9 +609,16 @@ function LandingContent() {
                       </button>
                     </form>
 
-                    <p className="mt-5 pt-4 border-t border-[#e8eef5] text-xs text-[#64748b] text-center leading-relaxed">
-                      Acesso restrito a contas autorizadas pela Ecoclinic. Cada usuário acessa
-                      somente o ambiente do seu perfil.
+                    <p className="mt-5 pt-4 border-t border-[#e8eef5] text-xs text-[#475569] text-center leading-relaxed">
+                      Ainda não é parceiro?{" "}
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#1b72b8] hover:text-[#124e82] hover:underline"
+                      >
+                        Solicite seu credenciamento
+                      </a>
                     </p>
                   </>
                 ) : (
@@ -776,27 +836,82 @@ function LandingContent() {
         </div>
       </section>
 
-      {/* ═══════════ COMO FUNCIONA + AMOSTRA DO LAUDO A4 ═══════════ */}
+      {/* ═══════════ PARA QUEM É ═══════════ */}
+      <section
+        id="para-quem"
+        className="bg-white border-t border-[#dce4ee] py-16 sm:py-20 px-5 sm:px-8 scroll-mt-16"
+      >
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="max-w-2xl space-y-2.5">
+            <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#1b72b8]">
+              Solução completa
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tracking-tight">
+              Feito para quem precisa de precisão e agilidade em cada avaliação
+            </h2>
+            <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+              Um fluxo pensado para conectar solicitantes e especialistas com clareza,
+              padronização documental e atendimento próximo da equipe Ecoclinic.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {audienceProfiles.map((profile) => (
+              <div
+                key={profile.title}
+                className="bg-[#f8fafc] border border-[#dce4ee] rounded-2xl p-6 flex flex-col justify-between gap-5"
+              >
+                <div className="space-y-3">
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_4px_12px_rgba(27,114,184,0.2)] flex items-center justify-center">
+                    <profile.icon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-[#0f172a]">{profile.title}</h3>
+                    <p className="text-xs font-semibold text-[#1b72b8] mt-0.5">
+                      {profile.subtitle}
+                    </p>
+                  </div>
+                  <p className="text-sm text-[#475569] leading-relaxed">{profile.desc}</p>
+                </div>
+
+                <ul className="space-y-2 pt-4 border-t border-[#e2eaf4] text-xs sm:text-[13px] text-[#334155]">
+                  {profile.points.map((point) => (
+                    <li key={point} className="flex items-start gap-2">
+                      <Check className="w-4 h-4 text-[#0b8765] shrink-0 mt-0.5" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════ COMO FUNCIONA + AMOSTRA DO PARECER ═══════════ */}
       <section
         id="como-funciona"
-        className="bg-white border-y border-[#dce4ee] py-16 sm:py-20 px-5 sm:px-8 scroll-mt-16"
+        className="bg-[#f3f6fa] border-t border-[#dce4ee] py-16 sm:py-20 px-5 sm:px-8 scroll-mt-16"
       >
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <div>
+              <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#1b72b8] mb-2">
+                Como funciona
+              </p>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tracking-tight">
-                Do dossiê enviado ao laudo assinado em quatro etapas
+                Do envio dos documentos ao parecer entregue em quatro etapas
               </h2>
               <p className="text-sm sm:text-base text-[#475569] mt-2 leading-relaxed">
-                A plataforma elimina a triagem manual repetitiva para que o médico perito
-                dedique atenção integral à análise técnica e à decisão clínica.
+                Eliminamos a triagem manual repetitiva para que o médico perito dedique
+                atenção integral à análise técnica e sua equipe receba respostas mais rápidas.
               </p>
             </div>
 
-            <ol className="space-y-0 divide-y divide-[#eef2f7]">
+            <ol className="space-y-0 divide-y divide-[#dce4ee]">
               {workflowSteps.map((step) => (
                 <li key={step.num} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-                  <span className="w-8 h-8 rounded-full bg-[#ebf3fc] border border-[#c7ddf7] text-[#124e82] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-8 h-8 rounded-full bg-white border border-[#c7ddf7] text-[#124e82] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                     {step.num}
                   </span>
                   <div className="flex-1 min-w-0">
@@ -810,7 +925,7 @@ function LandingContent() {
             </ol>
           </div>
 
-          {/* Miniatura fiel do documento A4 timbrado ECOCLINIC */}
+          {/* Miniatura do parecer técnico estruturado ECOCLINIC */}
           <div className="lg:col-span-6 flex justify-center">
             <div className="w-full max-w-[460px] bg-white border border-[#cbd5e1] rounded-xl shadow-[0_20px_50px_rgba(15,23,42,0.1)] overflow-hidden">
               {/* Topo do papel timbrado */}
@@ -832,8 +947,8 @@ function LandingContent() {
                   <p className="text-[12px] font-extrabold tracking-wider text-[#1b72b8] uppercase">
                     Parecer Técnico Médico-Pericial
                   </p>
-                  <p className="text-[10px] font-mono text-[#64748b] mt-0.5">
-                    PROTOCOLO #20260001
+                  <p className="text-[10px] text-[#64748b] mt-0.5">
+                    Modelo padrão oficial · Ecoclinic Medicina do Trabalho
                   </p>
                 </div>
 
@@ -841,15 +956,15 @@ function LandingContent() {
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <p className="text-[9px] font-bold uppercase text-[#64748b]">
-                        Paciente avaliado
+                        Avaliado(a)
                       </p>
                       <p className="font-bold text-[#0f172a]">Colaborador(a) exemplo</p>
                     </div>
                     <div>
                       <p className="text-[9px] font-bold uppercase text-[#64748b]">
-                        Status pericial
+                        Situação
                       </p>
-                      <p className="font-bold text-[#0b8765]">Homologado e assinado</p>
+                      <p className="font-bold text-[#0b8765]">Parecer concluído</p>
                     </div>
                   </div>
                   <div className="pt-1.5 border-t border-[#dce7f7]">
@@ -857,53 +972,58 @@ function LandingContent() {
                       CIDs comprovados nos anexos
                     </p>
                     <p className="font-semibold text-[#1b72b8]">
-                      Extração direta dos laudos e exames anexados
+                      Levantamento fiel aos laudos e exames enviados
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="h-2.5 w-44 rounded bg-[#d5e4ff]" />
-                  <div className="h-2 w-full rounded bg-[#e8eef5]" />
-                  <div className="h-2 w-[92%] rounded bg-[#e8eef5]" />
-                  <div className="h-2 w-[78%] rounded bg-[#e8eef5]" />
-                </div>
-
-                {/* Mini carimbo A1 discreto acima da assinatura do médico */}
-                <div className="pt-2">
-                  <div className="mx-auto max-w-[290px] bg-white border border-[#dce7f7] border-l-2 border-l-[#1b72b8] flex items-stretch">
-                    <div className="flex-1 min-w-0 px-2.5 py-2 space-y-0.5 text-left">
-                      <div className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#10a37f] inline-flex items-center justify-center shrink-0">
-                          <Check className="w-1.5 h-1.5 text-white" strokeWidth={3.5} />
-                        </span>
-                        <span className="text-[7px] font-bold tracking-wide text-[#164e7d] truncate uppercase">
-                          Assinado digitalmente • ICP-Brasil (A1)
-                        </span>
+                {/* Estrutura das 4 seções do parecer */}
+                <div className="space-y-2.5 text-[10.5px]">
+                  {[
+                    {
+                      num: "1.",
+                      title: "Histórico Profissional e Queixa Principal",
+                      detail: "Contextualização da função e relato ocupacional",
+                    },
+                    {
+                      num: "2.",
+                      title: "Análise Documental e de Imagens",
+                      detail: "Cronologia de laudos, exames e prescrições anexadas",
+                    },
+                    {
+                      num: "3.",
+                      title: "Discussão Técnica e Nexo Causal",
+                      detail: "Fundamentação clínica, concausalidade e capacidade",
+                    },
+                    {
+                      num: "4.",
+                      title: "Conclusão Pericial",
+                      detail: "Diagnósticos comprovados e recomendações objetivas",
+                    },
+                  ].map((sec) => (
+                    <div
+                      key={sec.num}
+                      className="flex items-start gap-2.5 bg-[#f8fafc] border border-[#e6edf6] rounded-lg px-3 py-2"
+                    >
+                      <span className="font-extrabold text-[#1b72b8]">{sec.num}</span>
+                      <div className="min-w-0">
+                        <p className="font-bold text-[#0f172a] leading-tight">{sec.title}</p>
+                        <p className="text-[9.5px] text-[#64748b] mt-0.5 leading-snug">
+                          {sec.detail}
+                        </p>
                       </div>
-                      <p className="text-[8.5px] font-bold text-[#0f172a] truncate leading-tight pt-0.5">
-                        DR(A). MÉDICO PERITO RESPONSÁVEL
-                      </p>
-                      <p className="text-[7px] text-[#475569] truncate leading-tight">
-                        Carimbo temporal • SHA-256 • PAdES / PKCS#7
-                      </p>
-                      <p className="text-[6.8px] font-mono text-[#475569] truncate leading-tight">
-                        Cód.: ECO-2026-XXXXXXXX • MP 2.200-2/2001
-                      </p>
                     </div>
-                    <div className="w-12 border-l border-[#e0ebf8] flex items-center justify-center shrink-0 p-1">
-                      <QrCode className="w-9 h-9 text-[#0f2942]" strokeWidth={1.6} />
-                    </div>
-                  </div>
-                  <div className="mt-1.5 text-center">
-                    <div className="w-44 h-px bg-[#475569] mx-auto mb-1" />
-                    <p className="text-[10.5px] font-bold text-[#0f172a] leading-tight">
-                      Dr(a). Médico Perito
-                    </p>
-                    <p className="text-[8.5px] text-[#475569] leading-tight mt-0.5">
-                      CRM/RN 00000 • Medicina do Trabalho
-                    </p>
-                  </div>
+                  ))}
+                </div>
+
+                <div className="pt-2 text-center">
+                  <div className="w-44 h-px bg-[#64748b] mx-auto mb-1.5" />
+                  <p className="text-[10.5px] font-bold text-[#0f172a] leading-tight">
+                    Dr(a). Médico do Trabalho
+                  </p>
+                  <p className="text-[8.5px] text-[#475569] leading-tight mt-0.5">
+                    CRM · Ecoclinic Medicina do Trabalho
+                  </p>
                 </div>
               </div>
 
@@ -920,73 +1040,129 @@ function LandingContent() {
         </div>
       </section>
 
-      {/* ═══════════ VALIDADOR PÚBLICO RÁPIDO ═══════════ */}
-      <section id="validar" className="py-14 px-5 sm:px-8 bg-[#f3f6fa] scroll-mt-16">
-        <div className="max-w-4xl mx-auto surface-sheet rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1.5 max-w-md">
-            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#0b8765]">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Verificação pública de autenticidade</span>
-            </div>
-            <h2 className="text-xl font-bold text-[#0f172a]">
-              Recebeu um laudo da Ecoclinic?
-            </h2>
-            <p className="text-sm text-[#475569] leading-relaxed">
-              Informe o código impresso no selo digital do PDF para confirmar titular, CRM,
-              autoridade certificadora e hash SHA-256.
-            </p>
+      {/* ═══════════ CTA COMERCIAL / CONTATO ═══════════ */}
+      <section
+        id="contato"
+        className="py-16 sm:py-20 px-5 sm:px-8 bg-white border-t border-[#dce4ee] scroll-mt-16"
+      >
+        <div className="max-w-5xl mx-auto rounded-2xl bg-gradient-to-br from-[#124e82] via-[#165c97] to-[#1b72b8] text-white p-8 sm:p-12 shadow-[0_20px_50px_rgba(18,78,130,0.22)] relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute bottom-0 right-0 w-72 opacity-20"
+          >
+            <div className="h-3 w-[65%] ml-auto bg-[#d5e4ff] rounded-l-full" />
+            <div className="h-3 w-[82%] ml-auto bg-[#99beff] rounded-l-full" />
+            <div className="h-3 w-full bg-[#6ca1ff] rounded-tl-full" />
           </div>
 
-          <form
-            onSubmit={handleQuickVerify}
-            className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto md:min-w-[340px]"
-          >
-            <input
-              type="text"
-              value={verifyCode}
-              onChange={(e) => setVerifyCode(e.target.value.toUpperCase())}
-              placeholder="ECO-2026-XXXXXXXX"
-              aria-label="Código de verificação do laudo"
-              className="input-field font-mono uppercase flex-1"
-            />
-            <button
-              type="submit"
-              disabled={!verifyCode.trim()}
-              className="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold shrink-0 disabled:opacity-50"
-            >
-              Verificar
-            </button>
-          </form>
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="space-y-3 max-w-xl">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#cde2ff]">
+                Atendimento comercial · Mossoró/RN
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                Quer contratar o EcoPrev para sua empresa ou escritório?
+              </h2>
+              <p className="text-sm sm:text-base text-[#e2eeff] leading-relaxed">
+                Converse com a equipe da Ecoclinic para conhecer o funcionamento na prática,
+                entender planos e liberar o acesso da sua equipe.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 bg-white text-[#124e82] hover:bg-[#f0f7ff] font-bold text-sm px-6 py-3 rounded-xl shadow-md transition-colors whitespace-nowrap"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Chamar no WhatsApp</span>
+              </a>
+              <a
+                href="mailto:ecoclinic.atendimento@gmail.com?subject=Interesse%20no%20EcoPrev"
+                className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold text-sm px-6 py-3 rounded-xl transition-colors whitespace-nowrap"
+              >
+                <Mail className="w-4 h-4" />
+                <span>Enviar e-mail</span>
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* ═══════════ FOOTER ═══════════ */}
-      <footer className="mt-auto bg-white border-t border-[#dce4ee] py-8 px-5 sm:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-xs text-[#475569]">
-          <div className="flex items-center gap-3">
-            <img
-              src="/letterhead/ecoclinic-logo.png"
-              alt="Ecoclinic Medicina do Trabalho"
-              className="h-7 w-auto object-contain"
-            />
-            <span className="text-[#64748b]">
-              &copy; {new Date().getFullYear()} Ecoclinic Medicina do Trabalho.
-            </span>
+      <footer className="mt-auto bg-[#f8fafc] border-t border-[#dce4ee] py-8 px-5 sm:px-8">
+        <div className="max-w-7xl mx-auto space-y-5 text-xs text-[#475569]">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <img
+                src="/letterhead/ecoclinic-logo.png"
+                alt="Ecoclinic Medicina do Trabalho"
+                className="h-7 w-auto object-contain"
+              />
+              <span className="h-5 w-px bg-[#dce4ee]" />
+              <span className="text-[#475569] font-medium">
+                EcoPrev — Perícia Médica Documental
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-[#1b72b8] transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#1b72b8]" />
+                (84) 98624-1813
+              </a>
+              <a
+                href="mailto:ecoclinic.atendimento@gmail.com"
+                className="inline-flex items-center gap-1.5 hover:text-[#1b72b8] transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#1b72b8]" />
+                ecoclinic.atendimento@gmail.com
+              </a>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#1b72b8]" />
+                Av. Francisco Mota, 645, Alto de São Manoel – Mossoró/RN
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span className="inline-flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-[#1b72b8]" />
-              (84) 98624-1813
+          <div
+            id="validar"
+            className="pt-4 border-t border-[#e2eaf4] flex flex-col sm:flex-row sm:items-center justify-between gap-3 scroll-mt-20"
+          >
+            <span className="text-[#64748b]">
+              &copy; {new Date().getFullYear()} Ecoclinic Medicina do Trabalho. Todos os direitos
+              reservados.
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-[#1b72b8]" />
-              ecoclinic.atendimento@gmail.com
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#1b72b8]" />
-              Av. Francisco Mota, 645, Alto de São Manoel – Mossoró/RN
-            </span>
+
+            <form
+              onSubmit={handleQuickVerify}
+              className="flex items-center gap-2 text-[11px]"
+            >
+              <label htmlFor="footer-verify-code" className="text-[#64748b] whitespace-nowrap">
+                Consultar código de laudo:
+              </label>
+              <input
+                id="footer-verify-code"
+                type="text"
+                value={verifyCode}
+                onChange={(e) => setVerifyCode(e.target.value.toUpperCase())}
+                placeholder="ECO-2026-XXXXXXXX"
+                className="bg-white border border-[#cbd5e1] rounded-md px-2.5 py-1 font-mono uppercase text-[11px] text-[#0f172a] w-40 focus:outline-none focus:border-[#1b72b8]"
+              />
+              <button
+                type="submit"
+                disabled={!verifyCode.trim()}
+                className="px-2.5 py-1 rounded-md border border-[#cbd5e1] bg-white hover:bg-[#ebf3fc] hover:border-[#c7ddf7] hover:text-[#124e82] font-semibold text-[#334155] transition-colors disabled:opacity-45"
+              >
+                OK
+              </button>
+            </form>
           </div>
         </div>
       </footer>
