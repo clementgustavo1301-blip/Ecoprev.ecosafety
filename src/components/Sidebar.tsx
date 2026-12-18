@@ -8,18 +8,14 @@ import {
   FilePlus2,
   Settings,
   FileKey2,
-  PanelLeftClose,
-  PanelLeftOpen,
   LogOut,
   Menu,
   X,
-  Stethoscope,
   Building2,
 } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -81,8 +77,7 @@ export default function Sidebar() {
     }
   };
 
-  const portalLabel = isDoctor ? "Portal do médico" : "Portal do parceiro";
-  const PortalIcon = isDoctor ? Stethoscope : Building2;
+  const portalLabel = "Portal do parceiro";
 
   return (
     <>
@@ -136,21 +131,23 @@ export default function Sidebar() {
               </button>
             </div>
 
-            <div className="px-4 py-3.5 bg-gradient-to-r from-[#f4f8ff] to-[#fafcff] border-b border-[#e2eaf4]">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_2px_8px_rgba(27,114,184,0.22)] ring-2 ring-[#dceafb] flex items-center justify-center shrink-0">
-                  <PortalIcon className="w-[18px] h-[18px]" strokeWidth={2.1} />
-                </div>
-                <div className="min-w-0">
-                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1b72b8] leading-none">
-                    EcoPrev
-                  </span>
-                  <span className="block text-[13.5px] font-bold text-[#0f172a] tracking-[-0.015em] leading-tight mt-1 truncate">
-                    {portalLabel}
-                  </span>
+            {!isDoctor && (
+              <div className="px-4 py-3.5 bg-gradient-to-r from-[#f4f8ff] to-[#fafcff] border-b border-[#e2eaf4]">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_2px_8px_rgba(27,114,184,0.22)] ring-2 ring-[#dceafb] flex items-center justify-center shrink-0">
+                    <Building2 className="w-[18px] h-[18px]" strokeWidth={2.1} />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1b72b8] leading-none">
+                      EcoPrev
+                    </span>
+                    <span className="block text-[13.5px] font-bold text-[#0f172a] tracking-[-0.015em] leading-tight mt-1 truncate">
+                      {portalLabel}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             <nav className="flex-1 overflow-y-auto px-3 pt-4 pb-3 space-y-1">
               <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#64748b]">
@@ -201,60 +198,42 @@ export default function Sidebar() {
         </div>
       )}
 
-      {/* Sidebar fixa desktop (lg+) */}
+      {/* Espaçador fixo no desktop para evitar deslocamento do conteúdo ao expandir */}
+      <div className="hidden lg:block w-[76px] shrink-0" aria-hidden="true" />
+
+      {/* Sidebar fixa desktop (lg+) — sempre recolhida, expande suavemente no hover */}
       <aside
-        className={`hidden lg:flex sticky top-0 self-start h-screen supports-[height:100dvh]:h-dvh bg-white border-r border-[#dce4ee] flex-col shrink-0 z-30 overflow-hidden transition-[width] duration-200 ease-out ${
-          collapsed ? "w-[74px]" : "w-[252px]"
-        }`}
+        aria-label="Menu lateral principal"
+        className="group/sidebar hidden lg:flex fixed top-0 left-0 h-screen supports-[height:100dvh]:h-dvh w-[76px] hover:w-[252px] has-[:focus-visible]:w-[252px] bg-white border-r border-[#dce4ee] hover:border-[#cbd5e1] hover:shadow-[10px_0_32px_rgba(15,23,42,0.1)] has-[:focus-visible]:shadow-[10px_0_32px_rgba(15,23,42,0.1)] flex-col z-40 overflow-hidden transition-[width,box-shadow,border-color] duration-200 ease-out"
       >
         <div className="h-1 eco-stripe-bar w-full shrink-0" />
 
-        {/* Logo + botão recolher */}
+        {/* Logo Ecoclinic */}
         <div
-          className={`h-[66px] border-b border-[#edf2f7] flex items-center shrink-0 ${
-            collapsed ? "justify-center px-2" : "justify-between px-4"
+          className={`h-[66px] border-b flex items-center shrink-0 px-[12px] group-hover/sidebar:px-[20px] group-has-[:focus-visible]/sidebar:px-[20px] transition-[padding] duration-200 ease-out ${
+            isDoctor ? "border-[#dce4ee]" : "border-[#edf2f7]"
           }`}
         >
-          {!collapsed && (
-            <Link
-              href={isDoctor ? "/doctor/dashboard" : "/partner/dashboard"}
-              className="flex items-center min-w-0"
-            >
-              <img
-                src="/letterhead/ecoclinic-logo.png"
-                alt="Ecoclinic Medicina do Trabalho"
-                className="h-8 w-auto object-contain"
-              />
-            </Link>
-          )}
-          <button
-            type="button"
-            onClick={() => setCollapsed((v) => !v)}
-            aria-label={collapsed ? "Expandir menu lateral" : "Recolher menu lateral"}
-            title={collapsed ? "Expandir menu" : "Recolher menu"}
-            className="w-8 h-8 rounded-lg border border-transparent text-[#64748b] hover:border-[#dce4ee] hover:bg-[#f4f8ff] hover:text-[#1b72b8] flex items-center justify-center transition-colors shrink-0"
+          <Link
+            href={isDoctor ? "/doctor/dashboard" : "/partner/dashboard"}
+            className="flex items-center min-w-0"
           >
-            {collapsed ? (
-              <PanelLeftOpen className="w-[18px] h-[18px]" />
-            ) : (
-              <PanelLeftClose className="w-[18px] h-[18px]" />
-            )}
-          </button>
+            <img
+              src="/letterhead/ecoclinic-logo.png"
+              alt="Ecoclinic Medicina do Trabalho"
+              className="h-[26px] group-hover/sidebar:h-8 group-has-[:focus-visible]/sidebar:h-8 w-auto max-w-none object-contain transition-[height] duration-200 ease-out"
+            />
+          </Link>
         </div>
 
-        {/* Faixa de identidade do portal */}
-        <div
-          title={collapsed ? `EcoPrev — ${portalLabel}` : undefined}
-          className={`bg-gradient-to-r from-[#f4f8ff] to-[#fafcff] border-b border-[#e2eaf4] shrink-0 select-none ${
-            collapsed ? "py-3 px-2 flex justify-center" : "px-4 py-3.5"
-          }`}
-        >
-          <div className={`flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_2px_8px_rgba(27,114,184,0.22)] ring-2 ring-[#dceafb] flex items-center justify-center shrink-0">
-              <PortalIcon className="w-[18px] h-[18px]" strokeWidth={2.1} />
-            </div>
-            {!collapsed && (
-              <div className="min-w-0">
+        {/* Faixa de identidade do portal (exibida apenas no portal do parceiro) */}
+        {!isDoctor && (
+          <div className="bg-gradient-to-r from-[#f4f8ff] to-[#fafcff] border-b border-[#e2eaf4] shrink-0 select-none py-3.5 px-[20px]">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_2px_8px_rgba(27,114,184,0.22)] ring-2 ring-[#dceafb] flex items-center justify-center shrink-0">
+                <Building2 className="w-[18px] h-[18px]" strokeWidth={2.1} />
+              </div>
+              <div className="min-w-0 whitespace-nowrap opacity-0 -translate-x-1 pointer-events-none group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-has-[:focus-visible]/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:translate-x-0 transition-[opacity,transform] duration-200 ease-out">
                 <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1b72b8] leading-none">
                   EcoPrev
                 </span>
@@ -262,31 +241,22 @@ export default function Sidebar() {
                   {portalLabel}
                 </span>
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Links principais */}
-        <nav
-          className={`flex-1 overflow-y-auto pt-4 pb-3 space-y-1 ${
-            collapsed ? "px-2.5" : "px-3"
-          }`}
-        >
-          {!collapsed && (
-            <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#64748b]">
-              Navegação
-            </p>
-          )}
+        <nav className="flex-1 overflow-y-auto overflow-x-hidden pt-4 pb-3 space-y-1 px-3">
+          <p className="h-5 px-[17px] text-[10px] font-bold uppercase tracking-[0.1em] text-[#64748b] whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:opacity-100 transition-opacity duration-150 select-none">
+            Navegação
+          </p>
           {navItems.map((item) => {
             const active = item.match(pathname);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                title={collapsed ? item.name : undefined}
-                className={`relative flex items-center gap-3 py-2.5 rounded-xl text-[13.5px] transition-colors ${
-                  collapsed ? "justify-center px-0" : "px-3"
-                } ${
+                className={`relative flex items-center gap-3 pl-[17px] pr-3 py-2.5 rounded-xl text-[13.5px] whitespace-nowrap overflow-hidden transition-colors ${
                   active
                     ? "bg-[#ebf3fc] text-[#124e82] font-semibold"
                     : "text-[#475569] font-medium hover:bg-[#f4f7fb] hover:text-[#0f172a]"
@@ -303,31 +273,26 @@ export default function Sidebar() {
                     active ? "text-[#1b72b8]" : "text-[#64748b]"
                   }`}
                 />
-                {!collapsed && <span className="truncate">{item.name}</span>}
+                <span className="truncate opacity-0 -translate-x-1 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-has-[:focus-visible]/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:translate-x-0 transition-[opacity,transform] duration-150 ease-out">
+                  {item.name}
+                </span>
               </Link>
             );
           })}
         </nav>
 
         {/* Rodapé / Sair */}
-        <div
-          className={`border-t border-[#dce4ee] py-3 shrink-0 ${
-            collapsed ? "px-2.5" : "px-3"
-          }`}
-        >
+        <div className="border-t border-[#dce4ee] py-3 px-3 shrink-0">
           <button
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            title={collapsed ? "Sair da conta" : undefined}
-            className={`w-full flex items-center gap-3 py-2.5 rounded-xl text-[13.5px] font-medium text-[#475569] hover:bg-[#fef2f2] hover:text-[#dc2626] transition-colors disabled:opacity-50 ${
-              collapsed ? "justify-center px-0" : "px-3"
-            }`}
+            className="w-full flex items-center gap-3 pl-[17px] pr-3 py-2.5 rounded-xl text-[13.5px] font-medium whitespace-nowrap overflow-hidden text-[#475569] hover:bg-[#fef2f2] hover:text-[#dc2626] transition-colors disabled:opacity-50"
           >
             <LogOut className="w-[18px] h-[18px] shrink-0" />
-            {!collapsed && (
-              <span>{loggingOut ? "Saindo..." : "Sair da conta"}</span>
-            )}
+            <span className="opacity-0 -translate-x-1 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-has-[:focus-visible]/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:translate-x-0 transition-[opacity,transform] duration-150 ease-out">
+              {loggingOut ? "Saindo..." : "Sair da conta"}
+            </span>
           </button>
         </div>
       </aside>
