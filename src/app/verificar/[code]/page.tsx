@@ -90,6 +90,8 @@ export default async function VerifySignaturePage({
               <img
                 src="/letterhead/ecoclinic-logo.png"
                 alt="Ecoclinic Medicina do Trabalho"
+                width={296}
+                height={152}
                 className="h-8 w-auto object-contain"
               />
               <span className="h-6 w-px bg-[#dce4ee]" />
@@ -171,7 +173,7 @@ export default async function VerifySignaturePage({
                       <Calendar className="w-3.5 h-3.5 text-[#1b72b8]" />
                       Data e hora (Brasília)
                     </dt>
-                    <dd className="text-[13px] font-bold text-[#0f172a] mt-1">
+                    <dd className="text-[13px] font-bold text-[#0f172a] mt-1 tabular-nums">
                       {report.signedAt
                         ? new Date(report.signedAt).toLocaleString('pt-BR', {
                             timeZone: 'America/Sao_Paulo',

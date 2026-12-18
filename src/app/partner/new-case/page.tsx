@@ -14,6 +14,7 @@ import {
   Send,
   ShieldCheck,
 } from 'lucide-react';
+import { formatCountPt, formatFileSize } from '@/lib/format';
 
 export default function NewCase() {
   const router = useRouter();
@@ -114,10 +115,37 @@ export default function NewCase() {
 
   if (verifying) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f3f6fa]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-7 h-7 border-2 border-[#1b72b8]/25 border-t-[#1b72b8] rounded-full animate-spin" />
-          <span className="text-sm text-[#475569]">Verificando sessão...</span>
+      <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="max-w-5xl mx-auto space-y-6" aria-busy="true" aria-label="Carregando formulário">
+          <div className="h-5 w-48 skeleton" />
+          <div className="space-y-2">
+            <div className="h-8 w-72 skeleton" />
+            <div className="h-4 w-96 max-w-full skeleton" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-8 surface-sheet rounded-2xl p-6 space-y-6">
+              <div className="space-y-2">
+                <div className="h-4 w-48 skeleton" />
+                <div className="h-11 w-full skeleton rounded-xl" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-4 w-64 skeleton" />
+                <div className="h-36 w-full skeleton rounded-xl" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-4 w-56 skeleton" />
+                <div className="h-36 w-full skeleton rounded-xl" />
+              </div>
+            </div>
+            <div className="lg:col-span-4 space-y-4">
+              <div className="surface-sheet rounded-2xl p-5 space-y-4">
+                <div className="h-4 w-44 skeleton" />
+                <div className="h-14 w-full skeleton" />
+                <div className="h-14 w-full skeleton" />
+                <div className="h-14 w-full skeleton" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -167,7 +195,7 @@ export default function NewCase() {
               <div>
                 <label
                   htmlFor="patient-name"
-                  className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5"
+                  className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5"
                 >
                   <User className="w-3.5 h-3.5 text-[#1b72b8]" />
                   <span>Nome completo do colaborador</span>
@@ -191,8 +219,8 @@ export default function NewCase() {
                     <span>Documentação médica (laudos, receitas, exames)</span>
                   </label>
                   {files.length > 0 && (
-                    <span className="text-xs text-[#64748b]">
-                      {files.length} arquivo(s) • {totalSizeMb} MB
+                    <span className="text-xs text-[#64748b] tabular-nums whitespace-nowrap">
+                      {formatCountPt(files.length, 'arquivo', 'arquivos')} • {totalSizeMb} MB
                     </span>
                   )}
                 </div>
@@ -208,9 +236,9 @@ export default function NewCase() {
                     setIsDragging(false);
                     addFiles(e.dataTransfer.files);
                   }}
-                  className={`relative rounded-xl border-2 border-dashed px-5 py-8 text-center transition-colors ${
+                  className={`relative rounded-xl border-2 border-dashed px-5 py-8 text-center transition-[transform,border-color,background-color] duration-150 ease-[var(--ease-out)] ${
                     isDragging
-                      ? 'border-[#1b72b8] bg-[#ebf3fc]'
+                      ? 'border-[#1b72b8] bg-[#ebf3fc] scale-[0.99]'
                       : 'border-[#cbd5e1] bg-[#f8fafc] hover:border-[#6ca1ff]'
                   }`}
                 >
@@ -251,18 +279,21 @@ export default function NewCase() {
                             ) : (
                               <FileText className="w-4 h-4 text-[#1b72b8] shrink-0" />
                             )}
-                            <span className="font-semibold text-[#0f172a] truncate">
+                            <span
+                              className="font-semibold text-[#0f172a] truncate"
+                              title={f.name}
+                            >
                               {f.name}
                             </span>
-                            <span className="text-[#64748b] shrink-0">
-                              ({(f.size / 1024).toFixed(0)} KB)
+                            <span className="text-[#64748b] shrink-0 tabular-nums">
+                              ({formatFileSize(f.size)})
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => removeFile(i)}
                             aria-label={`Remover ${f.name}`}
-                            className="w-7 h-7 rounded-md text-[#64748b] hover:bg-[#fef2f2] hover:text-[#dc2626] flex items-center justify-center shrink-0 transition-colors"
+                            className="w-7 h-7 rounded-md text-[#64748b] hover:bg-[#fef2f2] hover:text-[#dc2626] active:scale-[0.94] flex items-center justify-center shrink-0 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)]"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -276,7 +307,7 @@ export default function NewCase() {
               <div>
                 <label
                   htmlFor="anamnesis"
-                  className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5"
+                  className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5"
                 >
                   <FileText className="w-3.5 h-3.5 text-[#1b72b8]" />
                   <span>Relato clínico e ocupacional (anamnese)</span>
@@ -302,26 +333,31 @@ export default function NewCase() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-primary px-6 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-55"
+                  className="btn-primary btn-label-stack px-6 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-55"
                 >
-                  {loading ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      <span>Enviando dossiê...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4" />
-                      <span>Enviar atendimento</span>
-                    </>
-                  )}
+                  <span
+                    className={`inline-flex items-center gap-2 ${
+                      loading ? 'invisible' : 'visible'
+                    }`}
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Enviar atendimento</span>
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-2 ${
+                      loading ? 'visible' : 'invisible'
+                    }`}
+                  >
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <span>Enviando dossiê...</span>
+                  </span>
                 </button>
               </div>
             </div>
           </form>
 
           {/* Guia lateral */}
-          <aside className="lg:col-span-4 space-y-4">
+          <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-8">
             <div className="surface-sheet rounded-2xl p-5 space-y-4">
               <h2 className="text-sm font-bold text-[#0f172a]">
                 O que acontece após o envio

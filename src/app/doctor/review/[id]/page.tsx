@@ -5,14 +5,9 @@ import ReviewClient from '@/components/ReviewClient';
 import Link from 'next/link';
 import { ArrowLeft, Stethoscope, Building2, UserCheck, Calendar } from 'lucide-react';
 import { unstable_noStore as noStore } from 'next/cache';
+import { formatCnpj, formatCrm } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
-
-function formatCrm(crm?: string | null) {
-  if (!crm) return 'CRM ativo';
-  const clean = crm.trim();
-  return /^crm\b/i.test(clean) ? clean : `CRM: ${clean}`;
-}
 
 export default async function ReviewPage({
   params,
@@ -95,28 +90,33 @@ export default async function ReviewPage({
                 <Stethoscope className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-lg sm:text-xl font-extrabold text-[#0f172a] tracking-tight truncate">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <h1
+                    className="text-lg sm:text-xl font-extrabold text-[#0f172a] tracking-[-0.02em] truncate"
+                    title={caseData.patientName}
+                  >
                     {caseData.patientName}
                   </h1>
-                  <span className="font-mono text-xs font-medium px-2 py-0.5 rounded-md bg-[#f1f5f9] border border-[#dce4ee] text-[#475569]">
+                  <span className="font-mono text-xs font-medium px-2 py-0.5 rounded-md bg-[#f1f5f9] border border-[#0f172a]/[0.08] text-[#475569] tabular-nums shrink-0">
                     #{caseData.id.slice(-6).toUpperCase()}
                   </span>
                 </div>
                 <div className="text-xs sm:text-[13px] text-[#475569] flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-[#1e293b]">
-                    <Building2 className="w-3.5 h-3.5 text-[#1b72b8]" />
-                    {caseData.partner.tradeName ||
-                      caseData.partner.name ||
-                      'Empresa parceira'}
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#1e293b] min-w-0">
+                    <Building2 className="w-3.5 h-3.5 text-[#1b72b8] shrink-0" />
+                    <span className="truncate">
+                      {caseData.partner.tradeName ||
+                        caseData.partner.name ||
+                        'Empresa parceira'}
+                    </span>
                   </span>
                   {caseData.partner.cnpj && (
-                    <span className="font-mono text-xs text-[#64748b]">
-                      CNPJ {caseData.partner.cnpj}
+                    <span className="font-mono text-xs text-[#64748b] tabular-nums whitespace-nowrap">
+                      CNPJ {formatCnpj(caseData.partner.cnpj)}
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1 text-[#64748b]">
-                    <Calendar className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1 text-[#64748b] tabular-nums whitespace-nowrap">
+                    <Calendar className="w-3.5 h-3.5 shrink-0" />
                     Enviado em {new Date(caseData.createdAt).toLocaleDateString('pt-BR')}
                   </span>
                 </div>
@@ -135,7 +135,7 @@ export default async function ReviewPage({
                   {user.name}
                 </p>
                 <p className="text-xs font-mono font-semibold text-[#1b72b8] leading-tight mt-0.5">
-                  {formatCrm(user.crm)}
+                  {formatCrm(user.crm, 'CRM ativo')}
                 </p>
               </div>
             </div>

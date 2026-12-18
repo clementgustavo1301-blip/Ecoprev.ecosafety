@@ -125,8 +125,30 @@ export default function PartnerSettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f3f6fa]">
-        <div className="w-7 h-7 border-2 border-[#1b72b8]/25 border-t-[#1b72b8] rounded-full animate-spin" />
+      <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="max-w-5xl mx-auto space-y-6" aria-busy="true" aria-label="Carregando dados da empresa">
+          <div className="h-5 w-48 skeleton" />
+          <div className="space-y-2">
+            <div className="h-8 w-56 skeleton" />
+            <div className="h-4 w-96 max-w-full skeleton" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-8 surface-sheet rounded-2xl p-6 space-y-5">
+              <div className="h-10 w-full skeleton" />
+              <div className="h-10 w-full skeleton" />
+              <div className="h-10 w-full skeleton" />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="h-10 skeleton" />
+                <div className="h-10 skeleton" />
+              </div>
+              <div className="h-16 w-full skeleton" />
+            </div>
+            <div className="lg:col-span-4 surface-sheet rounded-2xl p-5 space-y-3">
+              <div className="h-4 w-40 skeleton" />
+              <div className="h-32 w-full skeleton rounded-xl" />
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -196,6 +218,7 @@ export default function PartnerSettingsPage() {
                 <div className="flex gap-2">
                   <input
                     type="text"
+                    inputMode="numeric"
                     required
                     value={cnpj}
                     onChange={(e) => setCnpj(formatCnpj(e.target.value))}
@@ -207,15 +230,21 @@ export default function PartnerSettingsPage() {
                     type="button"
                     onClick={handleFetchCnpj}
                     disabled={fetchingCnpj || cnpj.replace(/\D/g, "").length !== 14}
-                    className="btn-secondary px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-45"
+                    className="btn-secondary btn-label-stack px-4 rounded-xl text-xs font-semibold shrink-0 disabled:opacity-45"
                   >
-                    {fetchingCnpj ? (
-                      <div className="w-4 h-4 border-2 border-[#1b72b8]/30 border-t-[#1b72b8] rounded-full animate-spin" />
-                    ) : (
-                      <>
-                        <RefreshCw className="w-3.5 h-3.5 text-[#1b72b8]" />
-                        <span>Puxar Receita</span>
-                      </>
+                    <span
+                      className={`inline-flex items-center gap-1.5 whitespace-nowrap ${
+                        fetchingCnpj ? "invisible" : "visible"
+                      }`}
+                    >
+                      <RefreshCw className="w-3.5 h-3.5 text-[#1b72b8]" />
+                      <span>Puxar Receita</span>
+                    </span>
+                    {fetchingCnpj && (
+                      <div
+                        aria-label="Consultando Receita Federal"
+                        className="w-4 h-4 border-2 border-[#1b72b8]/30 border-t-[#1b72b8] rounded-full animate-spin"
+                      />
                     )}
                   </button>
                 </div>
@@ -250,12 +279,13 @@ export default function PartnerSettingsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
+                  <label className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
                     <Phone className="w-3.5 h-3.5 text-[#1b72b8]" />
                     <span>Telefone de contato</span>
                   </label>
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="(00) 00000-0000"
@@ -264,7 +294,7 @@ export default function PartnerSettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-semibold text-[#64748b] mb-1.5 flex items-center gap-1.5">
+                  <label className="text-[13px] font-semibold text-[#64748b] mb-1.5 flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5" />
                     <span>E-mail de acesso</span>
                   </label>
@@ -273,7 +303,7 @@ export default function PartnerSettingsPage() {
               </div>
 
               <div>
-                <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
+                <label className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-[#1b72b8]" />
                   <span>Endereço completo</span>
                 </label>
@@ -290,15 +320,21 @@ export default function PartnerSettingsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="btn-primary inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-xl disabled:opacity-50"
+                  className="btn-primary btn-label-stack text-sm font-semibold px-5 py-2.5 rounded-xl disabled:opacity-50"
                 >
-                  {saving ? (
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4" />
-                      <span>Salvar alterações</span>
-                    </>
+                  <span
+                    className={`inline-flex items-center gap-2 ${
+                      saving ? "invisible" : "visible"
+                    }`}
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>Salvar alterações</span>
+                  </span>
+                  {saving && (
+                    <div
+                      aria-label="Salvando alterações"
+                      className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                    />
                   )}
                 </button>
               </div>
@@ -306,7 +342,7 @@ export default function PartnerSettingsPage() {
           </form>
 
           {/* Prévia corporativa lateral */}
-          <aside className="lg:col-span-4 space-y-4">
+          <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-8">
             <div className="surface-sheet rounded-2xl p-5 space-y-3.5">
               <div className="flex items-center gap-2">
                 <FileCheck2 className="w-4 h-4 text-[#1b72b8]" />
@@ -316,21 +352,21 @@ export default function PartnerSettingsPage() {
               </div>
 
               <div className="bg-[#f4f8ff] border border-[#c7ddf7] border-l-[3px] border-l-[#1b72b8] rounded-xl p-4 space-y-2">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-start gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-white border border-[#c7ddf7] text-[#1b72b8] flex items-center justify-center shrink-0">
                     <Building2 className="w-4 h-4" />
                   </div>
-                  <p className="text-sm font-bold text-[#0f172a] leading-snug break-words">
+                  <p className="text-sm font-bold text-[#0f172a] leading-snug min-w-0 [overflow-wrap:anywhere]">
                     {tradeName || name || "Nome da empresa"}
                   </p>
                 </div>
 
-                <p className="font-mono text-xs font-semibold text-[#124e82]">
+                <p className="font-mono text-xs font-semibold text-[#124e82] tabular-nums">
                   {cnpj || "00.000.000/0001-00"}
                 </p>
 
-                {name && name !== tradeName && (
-                  <p className="text-xs text-[#475569]">
+                {tradeName && name && name !== tradeName && (
+                  <p className="text-xs text-[#475569] [overflow-wrap:anywhere]">
                     <span className="text-[#64748b]">Razão social: </span>
                     {name}
                   </p>

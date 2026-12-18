@@ -161,6 +161,16 @@
   }
 }
 
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
 @layer utilities {
   .btn-primary {
     background-color: #1b72b8;
@@ -203,6 +213,34 @@
   .btn-secondary:active:not(:disabled) {
     transform: scale(0.97);
     background-color: #f1f5f9;
+  }
+
+  .btn-tint {
+    background-color: #ebf3fc;
+    color: #124e82;
+    border: 1px solid rgba(27, 114, 184, 0.22);
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .btn-tint:active:not(:disabled) {
+    transform: scale(0.97);
+    background-color: #d2e4fa;
+  }
+
+  /* Keeps button width locked across idle/loading label swaps */
+  .btn-label-stack {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .btn-label-stack > * {
+    grid-area: 1 / 1;
+  }
+
+  .skeleton {
+    background-color: #e2e8f0;
+    animation: skeletonPulse 1.5s ease-in-out infinite;
+    border-radius: 0.5rem;
   }
 
   .input-field {
@@ -252,6 +290,11 @@
     .btn-secondary:hover:not(:disabled) {
       background-color: #f8fafc;
       border-color: rgba(15, 23, 42, 0.24);
+    }
+
+    .btn-tint:hover:not(:disabled) {
+      background-color: #dceafb;
+      border-color: rgba(27, 114, 184, 0.34);
     }
 
     .input-field:hover:not(:disabled) {
@@ -421,6 +464,11 @@
   .animate-spin {
     animation-duration: 1.4s !important;
     animation-iteration-count: infinite !important;
+  }
+
+  .skeleton {
+    animation: none;
+    opacity: 0.85;
   }
 }
 

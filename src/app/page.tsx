@@ -344,6 +344,8 @@ function LandingContent() {
             <img
               src="/letterhead/ecoclinic-logo.png"
               alt="Ecoclinic Medicina do Trabalho"
+              width={296}
+              height={152}
               className="h-8 sm:h-9 w-auto object-contain"
             />
             <span className="hidden sm:inline-block h-6 w-px bg-[#dce4ee]" />
@@ -380,7 +382,7 @@ function LandingContent() {
       {/* ═══════════ HERO + PORTAL DE ACESSO INTEGRADO ═══════════ */}
       <section
         id="topo"
-        className="relative overflow-hidden py-12 sm:py-16 lg:py-20 px-5 sm:px-8"
+        className="relative overflow-hidden py-12 sm:py-16 lg:py-20 px-5 sm:px-8 bg-[radial-gradient(ellipse_70%_55%_at_18%_0%,rgba(108,161,255,0.16),transparent_68%),radial-gradient(ellipse_55%_45%_at_88%_12%,rgba(27,114,184,0.08),transparent_65%)]"
       >
         {/* Detalhe decorativo discreto com as 3 barras ECOCLINIC no canto superior esquerdo */}
         <div
@@ -737,15 +739,21 @@ function LandingContent() {
                                 disabled={
                                   fetchingCnpj || partnerCnpj.replace(/\D/g, "").length !== 14
                                 }
-                                className="btn-secondary px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-45"
+                                className="btn-secondary btn-label-stack px-3.5 rounded-xl text-xs font-semibold shrink-0 disabled:opacity-45"
                               >
-                                {fetchingCnpj ? (
-                                  <div className="w-3.5 h-3.5 border-2 border-[#1b72b8]/30 border-t-[#1b72b8] rounded-full animate-spin" />
-                                ) : (
-                                  <>
-                                    <Search className="w-3.5 h-3.5 text-[#1b72b8]" />
-                                    <span>Buscar</span>
-                                  </>
+                                <span
+                                  className={`inline-flex items-center gap-1.5 ${
+                                    fetchingCnpj ? "invisible" : "visible"
+                                  }`}
+                                >
+                                  <Search className="w-3.5 h-3.5 text-[#1b72b8]" />
+                                  <span>Buscar</span>
+                                </span>
+                                {fetchingCnpj && (
+                                  <div
+                                    aria-label="Buscando CNPJ"
+                                    className="w-3.5 h-3.5 border-2 border-[#1b72b8]/30 border-t-[#1b72b8] rounded-full animate-spin"
+                                  />
                                 )}
                               </button>
                             </div>
@@ -891,7 +899,7 @@ function LandingContent() {
             {audienceProfiles.map((profile) => (
               <div
                 key={profile.title}
-                className="bg-[#f8fafc] border border-[#dce4ee] rounded-2xl p-6 flex flex-col justify-between gap-5"
+                className="surface-sheet rounded-2xl p-6 flex flex-col justify-between gap-5"
               >
                 <div className="space-y-3">
                   <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_4px_12px_rgba(27,114,184,0.2)] flex items-center justify-center">
@@ -906,7 +914,7 @@ function LandingContent() {
                   <p className="text-sm text-[#475569] leading-relaxed">{profile.desc}</p>
                 </div>
 
-                <ul className="space-y-2 pt-4 border-t border-[#e2eaf4] text-xs sm:text-[13px] text-[#334155]">
+                <ul className="space-y-2 pt-4 border-t border-[#0f172a]/[0.07] text-xs sm:text-[13px] text-[#334155]">
                   {profile.points.map((point) => (
                     <li key={point} className="flex items-start gap-2">
                       <Check className="w-4 h-4 text-[#0b8765] shrink-0 mt-0.5" />
@@ -959,7 +967,7 @@ function LandingContent() {
 
           {/* Miniatura do parecer técnico estruturado ECOCLINIC */}
           <div className="lg:col-span-6 flex justify-center">
-            <div className="w-full max-w-[460px] bg-white border border-[#cbd5e1] rounded-xl shadow-[0_20px_50px_rgba(15,23,42,0.1)] overflow-hidden">
+            <div className="w-full max-w-[460px] surface-elevated rounded-xl overflow-hidden">
               {/* Topo do papel timbrado */}
               <div className="flex items-start justify-between pr-5 pb-3">
                 <div className="w-[58%] pt-0">
@@ -970,6 +978,8 @@ function LandingContent() {
                 <img
                   src="/letterhead/ecoclinic-logo.png"
                   alt="Logo Ecoclinic"
+                  width={296}
+                  height={152}
                   className="h-8 w-auto object-contain mt-2.5"
                 />
               </div>
@@ -1131,6 +1141,8 @@ function LandingContent() {
               <img
                 src="/letterhead/ecoclinic-logo.png"
                 alt="Ecoclinic Medicina do Trabalho"
+                width={296}
+                height={152}
                 className="h-7 w-auto object-contain"
               />
               <span className="h-5 w-px bg-[#dce4ee]" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, ReactNode } from 'react';
+import { formatCountPt } from '@/lib/format';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -263,6 +264,20 @@ export default function ReviewClient({
   const [signError, setSignError] = useState('');
 
   useEffect(() => {
+    if (!previewDoc && !showSignModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (previewDoc) {
+        setPreviewDoc(null);
+      } else if (showSignModal && !loading) {
+        setShowSignModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewDoc, showSignModal, loading]);
+
+  useEffect(() => {
     fetch('/api/doctor/certificate')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -460,30 +475,49 @@ export default function ReviewClient({
             type="button"
             onClick={handleReprocessAI}
             disabled={reprocessing || loading}
-            className="btn-secondary inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg disabled:opacity-50"
+            className="btn-secondary btn-label-stack text-xs font-semibold px-3 py-2 rounded-lg disabled:opacity-50"
             title="Reanalisar todos os PDFs e imagens anexados"
           >
-            {reprocessing ? (
-              <>
-                <div className="w-3.5 h-3.5 border-2 border-[#1b72b8]/30 border-t-[#1b72b8] rounded-full animate-spin" />
-                <span>Relendo PDFs...</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-3.5 h-3.5 text-[#1b72b8]" />
-                <span>Reprocessar IA</span>
-              </>
-            )}
+            <span
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap ${
+                reprocessing ? 'invisible' : 'visible'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#1b72b8]" />
+              <span>Reprocessar IA</span>
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap ${
+                reprocessing ? 'visible' : 'invisible'
+              }`}
+            >
+              <div className="w-3.5 h-3.5 border-2 border-[#1b72b8]/30 border-t-[#1b72b8] rounded-full animate-spin" />
+              <span>Relendo PDFs...</span>
+            </span>
           </button>
 
           <button
             type="button"
             onClick={handleOpenSignModal}
             disabled={loading || reprocessing}
-            className="btn-verified inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg disabled:opacity-50"
+            className="btn-verified btn-label-stack text-xs font-semibold px-4 py-2 rounded-lg disabled:opacity-50"
           >
-            <FileSignature className="w-3.5 h-3.5" />
-            <span>{hasActiveA1 ? 'Assinar com A1' : 'Homologar laudo'}</span>
+            <span
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap ${
+                hasActiveA1 ? 'visible' : 'invisible'
+              }`}
+            >
+              <FileSignature className="w-3.5 h-3.5" />
+              <span>Assinar com A1</span>
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap ${
+                hasActiveA1 ? 'invisible' : 'visible'
+              }`}
+            >
+              <FileSignature className="w-3.5 h-3.5" />
+              <span>Homologar laudo</span>
+            </span>
           </button>
         </div>
       </div>
@@ -641,7 +675,7 @@ export default function ReviewClient({
                   </h3>
                   {caseData.documents && caseData.documents.length > 0 && (
                     <span className="text-[11px] font-semibold text-[#124e82] bg-[#ebf3fc] border border-[#c7ddf7] px-2 py-0.5 rounded-md">
-                      {caseData.documents.length} arquivo(s)
+                      {formatCountPt(caseData.documents.length, 'arquivo', 'arquivos')}
                     </span>
                   )}
                 </div>
@@ -747,19 +781,34 @@ export default function ReviewClient({
                       Minuta técnica pericial
                     </h2>
                     <p className="text-xs text-[#64748b]">
-                      {reportWords} palavras • edição livre antes da assinatura
+                      <span className="tabular-nums">
+                        {formatCountPt(reportWords, 'palavra', 'palavras')}
+                      </span>{' '}
+                      • edição livre antes da assinatura
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <div className="inline-flex bg-[#eef3f9] border border-[#d5e0ee] p-0.5 rounded-lg">
+                  <div
+                    role="tablist"
+                    aria-label="Modo do editor"
+                    className="relative grid grid-cols-2 bg-[#eef3f9] border border-[#0f172a]/[0.08] p-0.5 rounded-lg"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-md bg-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition-transform duration-200 ease-[var(--ease-out)] ${
+                        editorTab === 'preview' ? 'translate-x-full' : 'translate-x-0'
+                      }`}
+                    />
                     <button
                       type="button"
+                      role="tab"
+                      aria-selected={editorTab === 'edit'}
                       onClick={() => setEditorTab('edit')}
-                      className={`px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                      className={`relative z-10 px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 ${
                         editorTab === 'edit'
-                          ? 'bg-white text-[#124e82] shadow-sm'
+                          ? 'text-[#124e82]'
                           : 'text-[#475569] hover:text-[#0f172a]'
                       }`}
                     >
@@ -768,10 +817,12 @@ export default function ReviewClient({
                     </button>
                     <button
                       type="button"
+                      role="tab"
+                      aria-selected={editorTab === 'preview'}
                       onClick={() => setEditorTab('preview')}
-                      className={`px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                      className={`relative z-10 px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 ${
                         editorTab === 'preview'
-                          ? 'bg-white text-[#124e82] shadow-sm'
+                          ? 'text-[#124e82]'
                           : 'text-[#475569] hover:text-[#0f172a]'
                       }`}
                     >
@@ -971,7 +1022,7 @@ export default function ReviewClient({
                   <div>
                     <label
                       htmlFor="a1-sign-password"
-                      className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5"
+                      className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5"
                     >
                       <Lock className="w-3.5 h-3.5 text-[#1b72b8]" />
                       <span>Senha do certificado A1</span>

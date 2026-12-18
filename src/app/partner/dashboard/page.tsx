@@ -16,15 +16,9 @@ import {
   Download,
 } from 'lucide-react';
 import { unstable_noStore as noStore } from 'next/cache';
+import { formatCnpj, formatCountPt, formatNumberPt } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
-
-function formatCnpj(val?: string | null) {
-  if (!val) return '';
-  const c = val.replace(/\D/g, '');
-  if (c.length !== 14) return val;
-  return c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
-}
 
 function getStatusBadge(status: string) {
   switch (status) {
@@ -32,7 +26,7 @@ function getStatusBadge(status: string) {
       return (
         <span
           title="Aguardando o envio de documentos complementares para iniciar a análise."
-          className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#f1f5f9] text-[#475569] border border-[#cbd5e1]"
+          className="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#f1f5f9] text-[#475569] border border-[#cbd5e1]"
         >
           Pendente
         </span>
@@ -41,7 +35,7 @@ function getStatusBadge(status: string) {
       return (
         <span
           title="Os documentos estão sendo lidos e organizados para o médico perito."
-          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#ebf3fc] text-[#124e82] border border-[#c7ddf7]"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#ebf3fc] text-[#124e82] border border-[#c7ddf7]"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-[#1b72b8] animate-pulse" />
           Em triagem
@@ -51,7 +45,7 @@ function getStatusBadge(status: string) {
       return (
         <span
           title="A minuta está na fila do médico perito para avaliação e assinatura digital."
-          className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#fffbeb] text-[#b45309] border border-[#fde68a]"
+          className="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#fffbeb] text-[#b45309] border border-[#fde68a]"
         >
           Revisão médica
         </span>
@@ -60,7 +54,7 @@ function getStatusBadge(status: string) {
       return (
         <span
           title="O laudo foi homologado pelo perito e está pronto para download."
-          className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#ecfdf5] text-[#065f46] border border-[#a7f3d0]"
+          className="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#ecfdf5] text-[#065f46] border border-[#a7f3d0]"
         >
           Homologado
         </span>
@@ -111,22 +105,25 @@ export default async function PartnerDashboard() {
         {/* Cabeçalho */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#0f172a] tracking-tight">
+            <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#0f172a] tracking-[-0.02em]">
               Meus atendimentos
             </h1>
             <p className="text-sm text-[#475569] flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className="font-semibold text-[#0f172a] inline-flex items-center gap-1.5">
+              <span className="font-semibold text-[#0f172a] inline-flex items-center gap-1.5 min-w-0 max-w-full">
                 <Building2 className="w-4 h-4 text-[#1b72b8] shrink-0" />
-                <span className="truncate">
+                <span
+                  className="truncate"
+                  title={user.tradeName || user.name || 'Empresa parceira'}
+                >
                   {user.tradeName || user.name || 'Empresa parceira'}
                 </span>
               </span>
               {user.cnpj && (
-                <span className="font-mono text-xs bg-white border border-[#dce4ee] px-2 py-0.5 rounded-md text-[#124e82]">
+                <span className="font-mono text-xs bg-white border border-[#0f172a]/[0.09] px-2 py-0.5 rounded-md text-[#124e82] whitespace-nowrap">
                   CNPJ {formatCnpj(user.cnpj)}
                 </span>
               )}
-              <span className="text-[#64748b]">{user.email}</span>
+              <span className="text-[#64748b] [overflow-wrap:anywhere]">{user.email}</span>
             </p>
           </div>
 
@@ -142,13 +139,13 @@ export default async function PartnerDashboard() {
         {/* Indicadores */}
         <section
           aria-label="Resumo dos atendimentos"
-          className="surface-sheet rounded-2xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#e2e8f0]"
+          className="surface-sheet rounded-2xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#0f172a]/[0.07]"
         >
           <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-[#475569]">Total registrado</p>
-              <p className="text-3xl font-extrabold text-[#0f172a] mt-1.5 tabular-nums">
-                {totalCases}
+              <p className="text-3xl font-extrabold text-[#0f172a] mt-1.5 tracking-[-0.03em] tabular-nums">
+                {formatNumberPt(totalCases)}
               </p>
               <p className="text-xs text-[#64748b] mt-1">Protocolos abertos</p>
             </div>
@@ -158,10 +155,10 @@ export default async function PartnerDashboard() {
           </div>
 
           <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-[#475569]">Em processamento</p>
-              <p className="text-3xl font-extrabold text-[#b45309] mt-1.5 tabular-nums">
-                {inProgressCases}
+              <p className="text-3xl font-extrabold text-[#b45309] mt-1.5 tracking-[-0.03em] tabular-nums">
+                {formatNumberPt(inProgressCases)}
               </p>
               <p className="text-xs text-[#64748b] mt-1">Em triagem ou revisão médica</p>
             </div>
@@ -171,10 +168,10 @@ export default async function PartnerDashboard() {
           </div>
 
           <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-semibold text-[#475569]">Homologados</p>
-              <p className="text-3xl font-extrabold text-[#0b8765] mt-1.5 tabular-nums">
-                {completedCases}
+              <p className="text-3xl font-extrabold text-[#0b8765] mt-1.5 tracking-[-0.03em] tabular-nums">
+                {formatNumberPt(completedCases)}
               </p>
               <p className="text-xs text-[#64748b] mt-1">Prontos para download em PDF</p>
             </div>
@@ -190,8 +187,8 @@ export default async function PartnerDashboard() {
             <h2 className="text-base font-bold text-[#0f172a]">
               Histórico de protocolos
             </h2>
-            <span className="text-xs font-semibold text-[#475569] bg-white border border-[#dce4ee] px-2.5 py-1 rounded-lg">
-              {cases.length} registro(s)
+            <span className="text-xs font-semibold text-[#475569] bg-white border border-[#0f172a]/[0.09] px-2.5 py-1 rounded-lg tabular-nums whitespace-nowrap">
+              {formatCountPt(cases.length, 'registro', 'registros')}
             </span>
           </div>
 
@@ -236,21 +233,21 @@ export default async function PartnerDashboard() {
                           key={c.id}
                           className="hover:bg-[#f8fbff] transition-colors"
                         >
-                          <td className="px-6 py-4 text-[#475569] whitespace-nowrap text-[13px]">
+                          <td className="px-6 py-4 text-[#475569] whitespace-nowrap text-[13px] tabular-nums">
                             {new Date(c.createdAt).toLocaleDateString('pt-BR')}
                           </td>
                           <td className="px-6 py-4">
-                            <p className="font-semibold text-[#0f172a]">
+                            <p className="font-semibold text-[#0f172a] [overflow-wrap:anywhere]">
                               {c.patientName}
                             </p>
-                            <div className="flex items-center gap-2 mt-1">
-                              <span className="font-mono text-xs text-[#64748b]">
+                            <div className="flex flex-wrap items-center gap-2 mt-1">
+                              <span className="font-mono text-xs text-[#64748b] tabular-nums">
                                 #{c.id.slice(-6).toUpperCase()}
                               </span>
                               {c.documents.length > 0 && (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#475569] bg-[#f1f5f9] border border-[#dce4ee] px-2 py-0.5 rounded-md">
-                                  <Paperclip className="w-3 h-3 text-[#64748b]" />
-                                  {c.documents.length} anexo(s)
+                                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#475569] bg-[#f1f5f9] border border-[#dce4ee] px-2 py-0.5 rounded-md tabular-nums">
+                                  <Paperclip className="w-3 h-3 text-[#64748b] shrink-0" />
+                                  {formatCountPt(c.documents.length, 'anexo', 'anexos')}
                                 </span>
                               )}
                             </div>
@@ -259,7 +256,7 @@ export default async function PartnerDashboard() {
                             <div className="flex flex-wrap items-center gap-2">
                               {getStatusBadge(c.status)}
                               {c.status === 'COMPLETED' && isA1 && (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#124e82] bg-[#ebf3fc] border border-[#c7ddf7] px-2 py-0.5 rounded-md">
+                                <span className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-[11px] font-semibold text-[#124e82] bg-[#ebf3fc] border border-[#c7ddf7] px-2 py-0.5 rounded-md">
                                   {isIcp ? (
                                     <ShieldCheck className="w-3 h-3 text-[#0b8765]" />
                                   ) : (
@@ -287,7 +284,7 @@ export default async function PartnerDashboard() {
                                 <Link
                                   href={`/api/report/download/${c.id}`}
                                   target="_blank"
-                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#124e82] bg-[#ebf3fc] hover:bg-[#dceafb] border border-[#c7ddf7] px-3 py-1.5 rounded-lg transition-colors"
+                                  className="btn-tint inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg"
                                 >
                                   <Download className="w-3.5 h-3.5 text-[#1b72b8]" />
                                   <span>Baixar PDF</span>
@@ -312,17 +309,19 @@ export default async function PartnerDashboard() {
                   <div key={c.id} className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-bold text-[#0f172a] text-sm">
+                        <p className="font-bold text-[#0f172a] text-sm [overflow-wrap:anywhere]">
                           {c.patientName}
                         </p>
-                        <p className="text-xs text-[#64748b] mt-0.5 flex items-center gap-2">
+                        <p className="text-xs text-[#64748b] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
                           <span className="font-mono">
                             #{c.id.slice(-6).toUpperCase()}
                           </span>
                           <span>
                             {new Date(c.createdAt).toLocaleDateString('pt-BR')}
                           </span>
-                          <span>{c.documents.length} anexo(s)</span>
+                          <span>
+                            {formatCountPt(c.documents.length, 'anexo', 'anexos')}
+                          </span>
                         </p>
                       </div>
                       {getStatusBadge(c.status)}

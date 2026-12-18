@@ -100,6 +100,8 @@ export default function Sidebar() {
             <img
               src="/letterhead/ecoclinic-logo.png"
               alt="Ecoclinic Medicina do Trabalho"
+              width={296}
+              height={152}
               className="h-7 w-auto object-contain"
             />
           </Link>
@@ -131,6 +133,8 @@ export default function Sidebar() {
                 <img
                   src="/letterhead/ecoclinic-logo.png"
                   alt="Ecoclinic Medicina do Trabalho"
+                  width={296}
+                  height={152}
                   className="h-8 w-auto object-contain"
                 />
                 <button
@@ -235,6 +239,8 @@ export default function Sidebar() {
               <img
                 src="/letterhead/ecoclinic-logo.png"
                 alt="Ecoclinic Medicina do Trabalho"
+                width={296}
+                height={152}
                 className="h-[26px] w-auto max-w-none object-contain"
               />
             </Link>

@@ -24,6 +24,7 @@ import {
   EyeOff,
   QrCode,
 } from "lucide-react";
+import { formatCountPt, formatCrm } from "@/lib/format";
 
 interface DoctorCertInfo {
   id: string;
@@ -198,17 +199,46 @@ export default function DoctorSettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f3f6fa]">
-        <div className="w-7 h-7 border-2 border-[#1b72b8]/25 border-t-[#1b72b8] rounded-full animate-spin" />
+      <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="max-w-5xl mx-auto space-y-6" aria-busy="true" aria-label="Carregando configurações">
+          <div className="h-5 w-44 skeleton" />
+          <div className="space-y-2">
+            <div className="h-8 w-80 max-w-full skeleton" />
+            <div className="h-4 w-96 max-w-full skeleton" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-8 space-y-6">
+              <div className="surface-sheet rounded-2xl p-6 space-y-4">
+                <div className="h-4 w-44 skeleton" />
+                <div className="h-10 w-full skeleton" />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="h-10 skeleton" />
+                  <div className="h-10 skeleton" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="h-10 skeleton" />
+                  <div className="h-10 skeleton" />
+                </div>
+              </div>
+              <div className="surface-sheet rounded-2xl p-6 space-y-4">
+                <div className="h-5 w-60 skeleton" />
+                <div className="h-24 w-full skeleton rounded-xl" />
+                <div className="h-11 w-full skeleton" />
+              </div>
+            </div>
+            <div className="lg:col-span-4 space-y-4">
+              <div className="surface-sheet rounded-2xl p-5 space-y-4">
+                <div className="h-4 w-36 skeleton" />
+                <div className="h-32 w-full skeleton rounded-xl" />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
-  const cleanCrmDisplay = crm
-    ? /^crm\b/i.test(crm.trim())
-      ? crm.trim()
-      : `CRM: ${crm.trim()}`
-    : "CRM/UF 000000";
+  const cleanCrmDisplay = formatCrm(crm, "CRM/UF 000000");
 
   return (
     <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
@@ -266,7 +296,7 @@ export default function DoctorSettingsPage() {
 
               <div className="p-6 space-y-4">
                 <div>
-                  <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
+                  <label className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-[#1b72b8]" />
                     <span>Nome completo com título</span>
                   </label>
@@ -282,7 +312,7 @@ export default function DoctorSettingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
+                    <label className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
                       <Award className="w-3.5 h-3.5 text-[#1b72b8]" />
                       <span>Registro CRM (com UF)</span>
                     </label>
@@ -297,7 +327,7 @@ export default function DoctorSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
+                    <label className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
                       <Stethoscope className="w-3.5 h-3.5 text-[#1b72b8]" />
                       <span>Especialidade médica</span>
                     </label>
@@ -313,12 +343,13 @@ export default function DoctorSettingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
+                    <label className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
                       <Phone className="w-3.5 h-3.5 text-[#1b72b8]" />
                       <span>Telefone / WhatsApp</span>
                     </label>
                     <input
-                      type="text"
+                      type="tel"
+                      inputMode="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="(00) 00000-0000"
@@ -327,7 +358,7 @@ export default function DoctorSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#64748b] mb-1.5 flex items-center gap-1.5">
+                    <label className="text-[13px] font-semibold text-[#64748b] mb-1.5 flex items-center gap-1.5">
                       <Mail className="w-3.5 h-3.5" />
                       <span>E-mail de acesso</span>
                     </label>
@@ -339,15 +370,21 @@ export default function DoctorSettingsPage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="btn-primary inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-xl disabled:opacity-50"
+                    className="btn-primary btn-label-stack text-sm font-semibold px-5 py-2.5 rounded-xl disabled:opacity-50"
                   >
-                    {saving ? (
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    ) : (
-                      <>
-                        <Save className="w-4 h-4" />
-                        <span>Salvar alterações</span>
-                      </>
+                    <span
+                      className={`inline-flex items-center gap-2 ${
+                        saving ? "invisible" : "visible"
+                      }`}
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>Salvar alterações</span>
+                    </span>
+                    {saving && (
+                      <div
+                        aria-label="Salvando alterações"
+                        className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                      />
                     )}
                   </button>
                 </div>
@@ -428,7 +465,7 @@ export default function DoctorSettingsPage() {
                         type="button"
                         onClick={handleRemoveCertificate}
                         disabled={removingCert}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-xs font-semibold transition-colors shrink-0 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-xs font-semibold active:scale-[0.97] transition-[transform,background-color] duration-150 ease-[var(--ease-out)] shrink-0 disabled:opacity-50"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>{removingCert ? "Removendo..." : "Remover"}</span>
@@ -459,7 +496,7 @@ export default function DoctorSettingsPage() {
                           Até {new Date(certificate.validTo).toLocaleDateString("pt-BR")} (
                           {certificate.isExpired
                             ? "Expirado"
-                            : `${certificate.daysRemaining} dias`}
+                            : formatCountPt(certificate.daysRemaining, "dia", "dias")}
                           )
                         </span>
                       </div>
@@ -477,7 +514,7 @@ export default function DoctorSettingsPage() {
 
                 <form onSubmit={handleUploadCertificate} className="space-y-4">
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
+                    <label className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
                       <Upload className="w-3.5 h-3.5 text-[#1b72b8]" />
                       <span>
                         {certificate
@@ -497,7 +534,7 @@ export default function DoctorSettingsPage() {
                   <div>
                     <label
                       htmlFor="upload-cert-password"
-                      className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5"
+                      className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5"
                     >
                       <Lock className="w-3.5 h-3.5 text-[#1b72b8]" />
                       <span>Senha do certificado (apenas para validação)</span>
@@ -563,7 +600,7 @@ export default function DoctorSettingsPage() {
           </div>
 
           {/* Coluna lateral — Prévia fiel do carimbo no PDF (4 cols) */}
-          <aside className="lg:col-span-4 space-y-4">
+          <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-8">
             <div className="surface-sheet rounded-2xl p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <FileCheck2 className="w-4 h-4 text-[#1b72b8]" />
