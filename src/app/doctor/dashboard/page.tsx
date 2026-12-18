@@ -16,13 +16,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { unstable_noStore as noStore } from 'next/cache';
-import {
-  formatCountPt,
-  formatCrm,
-  formatNumberPt,
-  getAvatarTone,
-  getInitials,
-} from '@/lib/format';
+import { formatCountPt, formatCrm, formatNumberPt } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -147,145 +141,116 @@ export default async function DoctorDashboard() {
   const certExpired = Boolean(certificate && new Date() > certificate.validTo);
 
   return (
-    <div className="min-h-screen w-full bg-[#eef3f9] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
       <div className="max-w-6xl mx-auto space-y-6">
-        {/* Banner de cabeçalho midnight navy */}
-        <header className="surface-dark-hero rounded-2xl p-6 sm:p-7 text-white relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-dot-grid-dark opacity-45"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none select-none absolute bottom-0 right-0 w-56 opacity-25"
-          >
-            <div className="h-2.5 w-[60%] ml-auto bg-[#d5e4ff] rounded-l-full" />
-            <div className="h-2.5 w-[80%] ml-auto bg-[#99beff] rounded-l-full" />
-            <div className="h-2.5 w-full bg-[#6ca1ff] rounded-tl-full" />
+        {/* Cabeçalho */}
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#0f172a] tracking-[-0.02em]">
+              Fila pericial
+            </h1>
+            <p className="text-sm text-[#475569] flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-semibold text-[#0f172a] inline-flex items-center gap-1.5 min-w-0">
+                <Stethoscope className="w-4 h-4 text-[#1b72b8] shrink-0" />
+                <span className="truncate" title={user.name || undefined}>
+                  {user.name}
+                </span>
+              </span>
+              <span className="font-mono text-xs bg-white border border-[#0f172a]/[0.09] px-2 py-0.5 rounded-md text-[#124e82] whitespace-nowrap">
+                {formatCrm(user.crm, 'Médico Perito')}
+              </span>
+              <span>{user.specialty || 'Medicina do Trabalho'}</span>
+            </p>
           </div>
 
-          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5">
-            <div className="space-y-2 min-w-0">
-              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#7dd3fc]">
-                Ecoclinic · Perícia Médica
-              </span>
-              <h1 className="text-2xl sm:text-[32px] font-extrabold text-white tracking-[-0.025em] leading-tight">
-                Fila pericial
-              </h1>
-              <div className="text-xs sm:text-sm text-[#d4e7fb] flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-0.5">
-                <span className="font-semibold text-white inline-flex items-center gap-1.5 min-w-0">
-                  <Stethoscope className="w-4 h-4 text-[#7dd3fc] shrink-0" />
-                  <span className="truncate" title={user.name || undefined}>
-                    {user.name}
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              href="/doctor/settings"
+              className={`inline-flex items-center gap-2 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border active:scale-[0.97] transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] ${
+                certValid
+                  ? 'bg-[#ecfdf5] border-[#a7f3d0] text-[#065f46] hover:bg-[#d1fae5]'
+                  : certExpired
+                  ? 'bg-[#fef2f2] border-[#fecaca] text-[#b91c1c] hover:bg-[#fee2e2]'
+                  : 'bg-[#fffbeb] border-[#fde68a] text-[#92400e] hover:bg-[#fef3c7]'
+              }`}
+            >
+              {certValid ? (
+                <>
+                  <ShieldCheck className="w-4 h-4 text-[#0b8765]" />
+                  <span>
+                    {certificate?.isIcpBrasil
+                      ? 'Certificado A1 ICP-Brasil ativo'
+                      : 'Certificado A1 ativo'}
                   </span>
-                </span>
-                <span className="font-mono text-[11.5px] bg-white/12 border border-white/20 px-2.5 py-0.5 rounded-lg text-[#e0f2fe] whitespace-nowrap">
-                  {formatCrm(user.crm, 'Médico Perito')}
-                </span>
-                <span className="text-[#b8d4f0]">
-                  {user.specialty || 'Medicina do Trabalho'}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <Link
-                href="/doctor/settings"
-                className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold border backdrop-blur-xs active:scale-[0.97] transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] ${
-                  certValid
-                    ? 'bg-[#059669]/25 border-[#6ee7b7]/45 text-[#ecfdf5] hover:bg-[#059669]/35'
-                    : certExpired
-                    ? 'bg-[#ef4444]/25 border-[#fca5a5]/50 text-[#fef2f2] hover:bg-[#ef4444]/35'
-                    : 'bg-[#f59e0b]/25 border-[#fcd34d]/50 text-[#fffbeb] hover:bg-[#f59e0b]/35'
-                }`}
-              >
-                {certValid ? (
-                  <>
-                    <ShieldCheck className="w-4 h-4 text-[#6ee7b7]" />
-                    <span>
-                      {certificate?.isIcpBrasil
-                        ? 'Certificado A1 ICP-Brasil ativo'
-                        : 'Certificado A1 ativo'}
-                    </span>
-                  </>
-                ) : certExpired ? (
-                  <>
-                    <AlertTriangle className="w-4 h-4 text-[#fca5a5]" />
-                    <span>Certificado A1 expirado — renovar</span>
-                  </>
-                ) : (
-                  <>
-                    <FileKey2 className="w-4 h-4 text-[#fcd34d]" />
-                    <span>Configurar certificado A1</span>
-                  </>
-                )}
-              </Link>
-            </div>
+                </>
+              ) : certExpired ? (
+                <>
+                  <AlertTriangle className="w-4 h-4 text-[#dc2626]" />
+                  <span>Certificado A1 expirado — renovar</span>
+                </>
+              ) : (
+                <>
+                  <FileKey2 className="w-4 h-4 text-[#b45309]" />
+                  <span>Configurar certificado A1</span>
+                </>
+              )}
+            </Link>
           </div>
         </header>
 
-        {/* 3 KPI cards independentes com faixa superior e ícones gradientes */}
+        {/* Faixa de indicadores */}
         <section
           aria-label="Resumo da fila"
-          className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+          className="surface-sheet rounded-2xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#0f172a]/[0.07]"
         >
-          <div className="surface-sheet rounded-2xl overflow-hidden">
-            <div className="h-1 bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fcd34d]" />
-            <div className="p-5 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#fffbeb]/70 to-white">
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#92400e]">
-                  Aguardando revisão
-                </p>
-                <p className="text-3xl sm:text-4xl font-extrabold text-[#b45309] mt-1.5 tracking-[-0.03em] tabular-nums">
-                  {formatNumberPt(casesReadyToReview)}
-                </p>
-                <p className="text-xs text-[#64748b] mt-1">
-                  Minutas prontas para homologação
-                </p>
-              </div>
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#d97706] to-[#f59e0b] text-white shadow-[0_8px_18px_-4px_rgba(217,119,6,0.42)] ring-1 ring-inset ring-white/25 flex items-center justify-center shrink-0">
-                <Clock className="w-5 h-5" />
-              </div>
+          <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#475569]">
+                Aguardando revisão
+              </p>
+              <p className="text-3xl font-extrabold text-[#b45309] mt-1.5 tracking-[-0.03em] tabular-nums">
+                {formatNumberPt(casesReadyToReview)}
+              </p>
+              <p className="text-xs text-[#64748b] mt-1">
+                Minutas prontas para homologação
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#fffbeb] border border-[#fde68a] text-[#b45309] flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="surface-sheet rounded-2xl overflow-hidden">
-            <div className="h-1 bg-gradient-to-r from-[#0c4a6e] via-[#1b72b8] to-[#38bdf8]" />
-            <div className="p-5 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#f0f9ff]/75 to-white">
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#0c4a6e]">
-                  Em triagem pela IA
-                </p>
-                <p className="text-3xl sm:text-4xl font-extrabold text-[#0284c7] mt-1.5 tracking-[-0.03em] tabular-nums">
-                  {formatNumberPt(casesProcessing)}
-                </p>
-                <p className="text-xs text-[#64748b] mt-1">
-                  Lendo PDFs e estruturando laudo
-                </p>
-              </div>
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#1b72b8] to-[#0284c7] text-white shadow-[0_8px_18px_-4px_rgba(2,132,199,0.45)] ring-1 ring-inset ring-white/25 flex items-center justify-center shrink-0">
-                <Sparkles className="w-5 h-5" />
-              </div>
+          <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#475569]">
+                Em triagem pela IA
+              </p>
+              <p className="text-3xl font-extrabold text-[#1b72b8] mt-1.5 tracking-[-0.03em] tabular-nums">
+                {formatNumberPt(casesProcessing)}
+              </p>
+              <p className="text-xs text-[#64748b] mt-1">
+                Lendo PDFs e estruturando laudo
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#ebf3fc] border border-[#c7ddf7] text-[#1b72b8] flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="surface-sheet rounded-2xl overflow-hidden">
-            <div className="h-1 bg-gradient-to-r from-[#0f766e] via-[#059669] to-[#34d399]" />
-            <div className="p-5 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#ecfdf5]/70 to-white">
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#065f46]">
-                  Laudos homologados
-                </p>
-                <p className="text-3xl sm:text-4xl font-extrabold text-[#059669] mt-1.5 tracking-[-0.03em] tabular-nums">
-                  {formatNumberPt(totalCompletedCount)}
-                </p>
-                <p className="text-xs text-[#64748b] mt-1">
-                  Assinados e liberados ao parceiro
-                </p>
-              </div>
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0f766e] to-[#059669] text-white shadow-[0_8px_18px_-4px_rgba(5,150,105,0.42)] ring-1 ring-inset ring-white/25 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
+          <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#475569]">
+                Laudos homologados
+              </p>
+              <p className="text-3xl font-extrabold text-[#0b8765] mt-1.5 tracking-[-0.03em] tabular-nums">
+                {formatNumberPt(totalCompletedCount)}
+              </p>
+              <p className="text-xs text-[#64748b] mt-1">
+                Assinados e liberados ao parceiro
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#ecfdf5] border border-[#a7f3d0] text-[#0b8765] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
         </section>
@@ -344,31 +309,19 @@ export default async function DoctorDashboard() {
                             {new Date(c.updatedAt).toLocaleDateString('pt-BR')}
                           </td>
                           <td className="px-6 py-4">
-                            <div className="flex items-start gap-3">
-                              <span
-                                aria-hidden="true"
-                                className={`w-9 h-9 rounded-xl ring-1 ring-inset text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${getAvatarTone(
-                                  c.patientName
-                                )}`}
-                              >
-                                {getInitials(c.patientName)}
+                            <p className="font-semibold text-[#0f172a] [overflow-wrap:anywhere]">
+                              {c.patientName}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2 mt-1">
+                              <span className="font-mono text-xs text-[#64748b] tabular-nums">
+                                #{c.id.slice(-6).toUpperCase()}
                               </span>
-                              <div className="min-w-0">
-                                <p className="font-bold text-[#071a2f] [overflow-wrap:anywhere] leading-snug">
-                                  {c.patientName}
-                                </p>
-                                <div className="flex flex-wrap items-center gap-2 mt-1">
-                                  <span className="font-mono text-xs text-[#64748b] tabular-nums">
-                                    #{c.id.slice(-6).toUpperCase()}
-                                  </span>
-                                  {c.documents.length > 0 && (
-                                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-[#0f4c81] bg-[#e8f2fc] px-2 py-0.5 rounded-md tabular-nums">
-                                      <Paperclip className="w-3 h-3 text-[#1b72b8] shrink-0" />
-                                      {formatCountPt(c.documents.length, 'anexo', 'anexos')}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
+                              {c.documents.length > 0 && (
+                                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-[#124e82] bg-[#ebf3fc] border border-[#c7ddf7] px-2 py-0.5 rounded-md tabular-nums">
+                                  <Paperclip className="w-3 h-3 text-[#1b72b8] shrink-0" />
+                                  {formatCountPt(c.documents.length, 'anexo', 'anexos')}
+                                </span>
+                              )}
                             </div>
                           </td>
                           <td
@@ -401,10 +354,10 @@ export default async function DoctorDashboard() {
                             {c.status === 'PENDING_REVIEW' ? (
                               <Link
                                 href={`/doctor/review/${c.id}`}
-                                className="group btn-primary inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg"
+                                className="btn-primary inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg"
                               >
                                 <span>Revisar laudo</span>
-                                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
+                                <ArrowRight className="w-3.5 h-3.5" />
                               </Link>
                             ) : (
                               <span className="inline-flex items-center gap-1.5 bg-[#f1f5f9] border border-[#dce4ee] text-[#64748b] text-xs font-medium px-3.5 py-2 rounded-lg">
@@ -511,24 +464,12 @@ export default async function DoctorDashboard() {
                             : '—'}
                         </td>
                         <td className="px-6 py-4">
-                          <div className="flex items-start gap-3">
-                            <span
-                              aria-hidden="true"
-                              className={`w-9 h-9 rounded-xl ring-1 ring-inset text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${getAvatarTone(
-                                c.patientName
-                              )}`}
-                            >
-                              {getInitials(c.patientName)}
-                            </span>
-                            <div className="min-w-0">
-                              <p className="font-bold text-[#071a2f] [overflow-wrap:anywhere] leading-snug">
-                                {c.patientName}
-                              </p>
-                              <p className="font-mono text-xs text-[#64748b] mt-0.5 tabular-nums">
-                                #{c.id.slice(-6).toUpperCase()}
-                              </p>
-                            </div>
-                          </div>
+                          <p className="font-semibold text-[#0f172a] [overflow-wrap:anywhere]">
+                            {c.patientName}
+                          </p>
+                          <p className="font-mono text-xs text-[#64748b] mt-0.5 tabular-nums">
+                            #{c.id.slice(-6).toUpperCase()}
+                          </p>
                         </td>
                         <td
                           className="px-6 py-4 text-[#475569] text-[13px] max-w-[240px] truncate"

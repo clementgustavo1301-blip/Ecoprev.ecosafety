@@ -124,26 +124,24 @@ export default function Sidebar() {
           onClick={() => setMobileOpen(false)}
         >
           <aside
-            className="w-72 max-w-[85vw] bg-gradient-to-b from-[#071a2f] via-[#0a2340] to-[#081b31] text-white h-screen supports-[height:100dvh]:h-dvh border-r border-white/10 shadow-2xl flex flex-col drawer-panel-left"
+            className="w-72 max-w-[85vw] bg-white h-screen supports-[height:100dvh]:h-dvh border-r border-[#dce4ee] shadow-2xl flex flex-col drawer-panel-left"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="h-1 eco-stripe-bar w-full shrink-0" />
-            <div className="px-4 pt-[env(safe-area-inset-top,0px)] border-b border-white/10">
+            <div className="px-5 pt-[env(safe-area-inset-top,0px)] border-b border-[#dce4ee]">
               <div className="h-16 flex items-center justify-between">
-                <div className="bg-white rounded-xl px-2.5 py-1.5 shadow-sm">
-                  <img
-                    src="/letterhead/ecoclinic-logo.png"
-                    alt="Ecoclinic Medicina do Trabalho"
-                    width={296}
-                    height={152}
-                    className="h-6 w-auto object-contain"
-                  />
-                </div>
+                <img
+                  src="/letterhead/ecoclinic-logo.png"
+                  alt="Ecoclinic Medicina do Trabalho"
+                  width={296}
+                  height={152}
+                  className="h-8 w-auto object-contain"
+                />
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Fechar menu"
-                  className="w-9 h-9 rounded-lg text-[#94a3b8] hover:bg-white/10 hover:text-white active:scale-[0.97] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] flex items-center justify-center"
+                  className="w-9 h-9 rounded-lg text-[#475569] hover:bg-[#f1f5f9] hover:text-[#0f172a] active:scale-[0.97] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] flex items-center justify-center"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -151,16 +149,16 @@ export default function Sidebar() {
             </div>
 
             {!isDoctor && (
-              <div className="px-4 py-3.5 bg-white/[0.04] border-b border-white/10">
+              <div className="px-4 py-3.5 bg-gradient-to-r from-[#f4f8ff] to-[#fafcff] border-b border-[#e2eaf4]">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#1b72b8] text-white shadow-[0_4px_14px_rgba(56,189,248,0.3)] ring-1 ring-white/25 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_2px_8px_rgba(27,114,184,0.22)] ring-2 ring-[#dceafb] flex items-center justify-center shrink-0">
                     <Building2 className="w-[18px] h-[18px]" strokeWidth={2.1} />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7dd3fc] leading-none">
+                    <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1b72b8] leading-none">
                       EcoPrev
                     </span>
-                    <span className="block text-[13.5px] font-bold text-white tracking-[-0.015em] leading-tight mt-1 truncate">
+                    <span className="block text-[13.5px] font-bold text-[#0f172a] tracking-[-0.015em] leading-tight mt-1 truncate">
                       {portalLabel}
                     </span>
                   </div>
@@ -169,7 +167,7 @@ export default function Sidebar() {
             )}
 
             <nav className="flex-1 overflow-y-auto overscroll-contain px-3 pt-4 pb-3 space-y-1">
-              <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#7ea1c4]">
+              <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#64748b]">
                 Navegação
               </p>
               {navItems.map((item) => {
@@ -181,21 +179,20 @@ export default function Sidebar() {
                     onClick={() => setMobileOpen(false)}
                     className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] active:scale-[0.98] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] ${
                       active
-                        ? "bg-[#1b72b8]/30 text-white font-semibold ring-1 ring-inset ring-[#60a5fa]/35"
-                        : "text-[#cbd5e1] font-medium hover:bg-white/[0.07] hover:text-white"
+                        ? "bg-[#ebf3fc] text-[#124e82] font-semibold"
+                        : "text-[#475569] font-medium hover:bg-[#f4f7fb] hover:text-[#0f172a]"
                     }`}
                   >
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[#38bdf8] shadow-[0_0_10px_rgba(56,189,248,0.85)]"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[#1b72b8]"
                       />
                     )}
                     <item.icon
                       className={`w-[18px] h-[18px] shrink-0 ${
-                        active ? "text-[#7dd3fc]" : "text-[#8ba7c7]"
+                        active ? "text-[#1b72b8]" : "text-[#64748b]"
                       }`}
-                      strokeWidth={active ? 2.2 : 1.85}
                     />
                     <span>{item.name}</span>
                   </Link>
@@ -203,12 +200,12 @@ export default function Sidebar() {
               })}
             </nav>
 
-            <div className="px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-white/10 shrink-0">
+            <div className="px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] border-t border-[#dce4ee] shrink-0">
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#cbd5e1] hover:bg-[#ef4444]/15 hover:text-[#fca5a5] active:scale-[0.98] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] disabled:opacity-50"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#475569] hover:bg-[#fef2f2] hover:text-[#dc2626] active:scale-[0.98] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] disabled:opacity-50"
               >
                 <LogOut className="w-[18px] h-[18px] shrink-0" />
                 <span>{loggingOut ? "Saindo..." : "Sair da conta"}</span>
@@ -221,50 +218,46 @@ export default function Sidebar() {
       {/* Espaçador fixo no desktop para evitar deslocamento do conteúdo ao expandir */}
       <div className="hidden lg:block w-[76px] shrink-0" aria-hidden="true" />
 
-      {/* Camada fixa desktop (lg+) — rail midnight navy, expansão via clip-path + transform */}
+      {/* Camada fixa desktop (lg+) — expansão via clip-path + transform (sem reflow de largura/padding/altura) */}
       <div className="hidden lg:block fixed top-0 left-0 h-screen supports-[height:100dvh]:h-dvh w-[280px] z-40 pointer-events-none">
         <aside
           aria-label="Menu lateral principal"
-          className="group/sidebar peer pointer-events-auto relative h-full w-[252px] bg-[radial-gradient(ellipse_120%_45%_at_0%_0%,rgba(56,189,248,0.16),transparent_60%),linear-gradient(180deg,#071a2f_0%,#0a2340_55%,#061629_100%)] text-white flex flex-col overflow-hidden [clip-path:inset(0_176px_0_0)] hover:[clip-path:inset(0_0_0_0)] has-[:focus-visible]:[clip-path:inset(0_0_0_0)] transition-[clip-path] duration-200 hover:duration-[240ms] ease-[var(--ease-out)]"
+          className="group/sidebar peer pointer-events-auto relative h-full w-[252px] bg-white flex flex-col overflow-hidden [clip-path:inset(0_176px_0_0)] hover:[clip-path:inset(0_0_0_0)] has-[:focus-visible]:[clip-path:inset(0_0_0_0)] transition-[clip-path] duration-200 hover:duration-[240ms] ease-[var(--ease-out)]"
         >
           <div className="h-1 eco-stripe-bar w-full shrink-0" />
 
-          {/* Logo Ecoclinic em badge branco nítido */}
-          <div className="h-[68px] border-b border-white/10 flex items-center shrink-0 pl-[10px]">
+          {/* Logo Ecoclinic — anima apenas transform (scale/translate) em vez de padding/height */}
+          <div
+            className={`h-[66px] border-b flex items-center shrink-0 pl-[12px] ${
+              isDoctor ? "border-[#dce4ee]" : "border-[#edf2f7]"
+            }`}
+          >
             <Link
               href={isDoctor ? "/doctor/dashboard" : "/partner/dashboard"}
-              className="inline-flex items-center justify-center bg-white rounded-xl px-1.5 py-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.22)] origin-left transition-transform duration-[220ms] ease-[var(--ease-out)] group-hover/sidebar:translate-x-[6px] group-hover/sidebar:scale-[1.16] group-has-[:focus-visible]/sidebar:translate-x-[6px] group-has-[:focus-visible]/sidebar:scale-[1.16]"
+              className="flex items-center min-w-0 origin-left transition-transform duration-[220ms] ease-[var(--ease-out)] group-hover/sidebar:translate-x-[8px] group-hover/sidebar:scale-[1.22] group-has-[:focus-visible]/sidebar:translate-x-[8px] group-has-[:focus-visible]/sidebar:scale-[1.22]"
             >
               <img
                 src="/letterhead/ecoclinic-logo.png"
                 alt="Ecoclinic Medicina do Trabalho"
                 width={296}
                 height={152}
-                className="h-[22px] w-auto max-w-none object-contain"
+                className="h-[26px] w-auto max-w-none object-contain"
               />
             </Link>
-            <div className="ml-6 min-w-0 whitespace-nowrap opacity-0 -translate-x-1 pointer-events-none group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-has-[:focus-visible]/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:translate-x-0 transition-[opacity,transform] duration-[120ms] group-hover/sidebar:duration-[200ms] ease-[var(--ease-out)]">
-              <span className="block text-[13px] font-extrabold tracking-tight text-white leading-none">
-                EcoPrev
-              </span>
-              <span className="block text-[10px] font-medium text-[#7dd3fc] leading-none mt-1">
-                Ecoclinic
-              </span>
-            </div>
           </div>
 
           {/* Faixa de identidade do portal (exibida apenas no portal do parceiro) */}
           {!isDoctor && (
-            <div className="bg-white/[0.04] border-b border-white/10 shrink-0 select-none py-3.5 px-[20px]">
+            <div className="bg-gradient-to-r from-[#f4f8ff] to-[#fafcff] border-b border-[#e2eaf4] shrink-0 select-none py-3.5 px-[20px]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#1b72b8] text-white shadow-[0_4px_14px_rgba(56,189,248,0.28)] ring-1 ring-white/25 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_2px_8px_rgba(27,114,184,0.22)] ring-2 ring-[#dceafb] flex items-center justify-center shrink-0">
                   <Building2 className="w-[18px] h-[18px]" strokeWidth={2.1} />
                 </div>
                 <div className="min-w-0 whitespace-nowrap opacity-0 -translate-x-1 pointer-events-none group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-has-[:focus-visible]/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:translate-x-0 transition-[opacity,transform] duration-[120ms] group-hover/sidebar:duration-[200ms] ease-[var(--ease-out)]">
-                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7dd3fc] leading-none">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1b72b8] leading-none">
                     EcoPrev
                   </span>
-                  <span className="block text-[13.5px] font-bold text-white tracking-[-0.015em] leading-tight mt-1 truncate">
+                  <span className="block text-[13.5px] font-bold text-[#0f172a] tracking-[-0.015em] leading-tight mt-1 truncate">
                     {portalLabel}
                   </span>
                 </div>
@@ -273,8 +266,8 @@ export default function Sidebar() {
           )}
 
           {/* Links principais */}
-          <nav className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pt-4 pb-3 space-y-1.5 px-3">
-            <p className="h-5 px-[17px] text-[10px] font-bold uppercase tracking-[0.12em] text-[#7ea1c4] whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:opacity-100 transition-opacity duration-[120ms] group-hover/sidebar:duration-[180ms] select-none">
+          <nav className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pt-4 pb-3 space-y-1 px-3">
+            <p className="h-5 px-[17px] text-[10px] font-bold uppercase tracking-[0.1em] text-[#64748b] whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:opacity-100 transition-opacity duration-[120ms] group-hover/sidebar:duration-[180ms] select-none">
               Navegação
             </p>
             {navItems.map((item) => {
@@ -283,25 +276,22 @@ export default function Sidebar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group/item relative flex items-center gap-3 pl-[17px] pr-3 py-2.5 rounded-xl text-[13.5px] whitespace-nowrap active:scale-[0.97] [clip-path:inset(0_176px_0_0_round_0.75rem)] group-hover/sidebar:[clip-path:inset(0_0_0_0_round_0.75rem)] group-has-[:focus-visible]/sidebar:[clip-path:inset(0_0_0_0_round_0.75rem)] transition-[clip-path,transform,background-color,color] duration-200 group-hover/sidebar:duration-[240ms] ease-[var(--ease-out)] ${
+                  className={`relative flex items-center gap-3 pl-[17px] pr-3 py-2.5 rounded-xl text-[13.5px] whitespace-nowrap active:scale-[0.97] [clip-path:inset(0_176px_0_0_round_0.75rem)] group-hover/sidebar:[clip-path:inset(0_0_0_0_round_0.75rem)] group-has-[:focus-visible]/sidebar:[clip-path:inset(0_0_0_0_round_0.75rem)] transition-[clip-path,transform,background-color,color] duration-200 group-hover/sidebar:duration-[240ms] ease-[var(--ease-out)] ${
                     active
-                      ? "bg-[#1b72b8]/32 text-white font-semibold"
-                      : "text-[#c5d5e8] font-medium hover:bg-white/[0.08] hover:text-white"
+                      ? "bg-[#ebf3fc] text-[#124e82] font-semibold"
+                      : "text-[#475569] font-medium hover:bg-[#f4f7fb] hover:text-[#0f172a]"
                   }`}
                 >
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[#38bdf8] shadow-[0_0_10px_rgba(56,189,248,0.9)]"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[#1b72b8]"
                     />
                   )}
                   <item.icon
-                    className={`w-[18px] h-[18px] shrink-0 transition-colors duration-150 ${
-                      active
-                        ? "text-[#7dd3fc]"
-                        : "text-[#8ba7c7] group-hover/item:text-[#bae6fd]"
+                    className={`w-[18px] h-[18px] shrink-0 ${
+                      active ? "text-[#1b72b8]" : "text-[#64748b]"
                     }`}
-                    strokeWidth={active ? 2.2 : 1.85}
                   />
                   <span className="truncate opacity-0 -translate-x-1 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-has-[:focus-visible]/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:translate-x-0 transition-[opacity,transform] duration-[120ms] group-hover/sidebar:duration-[180ms] ease-[var(--ease-out)]">
                     {item.name}
@@ -312,14 +302,14 @@ export default function Sidebar() {
           </nav>
 
           {/* Rodapé / Sair */}
-          <div className="border-t border-white/10 py-3 px-3 shrink-0">
+          <div className="border-t border-[#dce4ee] py-3 px-3 shrink-0">
             <button
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="w-full flex items-center gap-3 pl-[17px] pr-3 py-2.5 rounded-xl text-[13.5px] font-medium whitespace-nowrap text-[#c5d5e8] hover:bg-[#ef4444]/16 hover:text-[#fca5a5] active:scale-[0.97] [clip-path:inset(0_176px_0_0_round_0.75rem)] group-hover/sidebar:[clip-path:inset(0_0_0_0_round_0.75rem)] group-has-[:focus-visible]/sidebar:[clip-path:inset(0_0_0_0_round_0.75rem)] transition-[clip-path,transform,background-color,color] duration-200 group-hover/sidebar:duration-[240ms] ease-[var(--ease-out)] disabled:opacity-50"
+              className="w-full flex items-center gap-3 pl-[17px] pr-3 py-2.5 rounded-xl text-[13.5px] font-medium whitespace-nowrap text-[#475569] hover:bg-[#fef2f2] hover:text-[#dc2626] active:scale-[0.97] [clip-path:inset(0_176px_0_0_round_0.75rem)] group-hover/sidebar:[clip-path:inset(0_0_0_0_round_0.75rem)] group-has-[:focus-visible]/sidebar:[clip-path:inset(0_0_0_0_round_0.75rem)] transition-[clip-path,transform,background-color,color] duration-200 group-hover/sidebar:duration-[240ms] ease-[var(--ease-out)] disabled:opacity-50"
             >
-              <LogOut className="w-[18px] h-[18px] shrink-0" strokeWidth={1.9} />
+              <LogOut className="w-[18px] h-[18px] shrink-0" />
               <span className="opacity-0 -translate-x-1 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-has-[:focus-visible]/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:translate-x-0 transition-[opacity,transform] duration-[120ms] group-hover/sidebar:duration-[180ms] ease-[var(--ease-out)]">
                 {loggingOut ? "Saindo..." : "Sair da conta"}
               </span>
@@ -327,14 +317,14 @@ export default function Sidebar() {
           </div>
         </aside>
 
-        {/* Borda direita e sombra suave sincronizadas via transform + opacity */}
+        {/* Borda direita e sombra suave sincronizadas via transform + opacity (sem repintar box-shadow) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-[75px] h-full w-px bg-[#0f3a68] peer-hover:bg-white/15 peer-hover:translate-x-[176px] peer-has-[:focus-visible]:translate-x-[176px] transition-[transform,background-color] duration-200 peer-hover:duration-[240ms] ease-[var(--ease-out)]"
+          className="pointer-events-none absolute top-0 left-[75px] h-full w-px bg-[#dce4ee] peer-hover:bg-[#cbd5e1] peer-hover:translate-x-[176px] peer-has-[:focus-visible]:translate-x-[176px] transition-[transform,background-color] duration-200 peer-hover:duration-[240ms] ease-[var(--ease-out)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-[76px] h-full w-8 bg-gradient-to-r from-[#071a2f]/30 via-[#071a2f]/10 to-transparent opacity-0 peer-hover:opacity-100 peer-has-[:focus-visible]:opacity-100 peer-hover:translate-x-[176px] peer-has-[:focus-visible]:translate-x-[176px] transition-[transform,opacity] duration-200 peer-hover:duration-[240ms] ease-[var(--ease-out)]"
+          className="pointer-events-none absolute top-0 left-[76px] h-full w-7 bg-gradient-to-r from-[#0f172a]/[0.09] via-[#0f172a]/[0.03] to-transparent opacity-0 peer-hover:opacity-100 peer-has-[:focus-visible]:opacity-100 peer-hover:translate-x-[176px] peer-has-[:focus-visible]:translate-x-[176px] transition-[transform,opacity] duration-200 peer-hover:duration-[240ms] ease-[var(--ease-out)]"
         />
       </div>
     </>
