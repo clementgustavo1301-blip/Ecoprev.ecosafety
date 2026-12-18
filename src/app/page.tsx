@@ -367,7 +367,7 @@ function LandingContent() {
               </p>
             </div>
 
-            {/* Grade de 4 garantias reais do sistema */}
+            {/* Grade de garantias do sistema */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-2xl">
               <div className="bg-white border border-[#dce4ee] rounded-xl p-4 flex items-start gap-3.5">
                 <div className="w-9 h-9 rounded-lg bg-[#ebf3fc] text-[#1b72b8] flex items-center justify-center shrink-0">
@@ -397,7 +397,7 @@ function LandingContent() {
                 </div>
               </div>
 
-              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 flex items-start gap-3.5">
+              <div className="sm:col-span-2 bg-white border border-[#dce4ee] rounded-xl p-4 flex items-start gap-3.5">
                 <div className="w-9 h-9 rounded-lg bg-[#ecfdf5] text-[#0b8765] flex items-center justify-center shrink-0">
                   <FileKey2 className="w-[18px] h-[18px]" />
                 </div>
@@ -407,20 +407,6 @@ function LandingContent() {
                   </h2>
                   <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
                     Assinatura PKCS#7 embutida no PDF, verificável no Adobe Reader e no ITI.
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-white border border-[#dce4ee] rounded-xl p-4 flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-[#ecfdf5] text-[#0b8765] flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-[18px] h-[18px]" />
-                </div>
-                <div>
-                  <h2 className="text-sm font-bold text-[#0f172a]">
-                    Sigilo e isolamento
-                  </h2>
-                  <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
-                    Cada empresa acessa exclusivamente seus próprios casos e laudos homologados.
                   </p>
                 </div>
               </div>

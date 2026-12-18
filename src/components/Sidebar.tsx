@@ -136,14 +136,26 @@ export default function Sidebar() {
               </button>
             </div>
 
-            <div className="px-4 pt-4 pb-2">
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#f3f6fa] border border-[#dce4ee] text-xs font-semibold text-[#124e82]">
-                <PortalIcon className="w-4 h-4 text-[#1b72b8]" />
-                <span>{portalLabel}</span>
+            <div className="px-4 py-3.5 bg-gradient-to-r from-[#f4f8ff] to-[#fafcff] border-b border-[#e2eaf4]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_2px_8px_rgba(27,114,184,0.22)] ring-2 ring-[#dceafb] flex items-center justify-center shrink-0">
+                  <PortalIcon className="w-[18px] h-[18px]" strokeWidth={2.1} />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1b72b8] leading-none">
+                    EcoPrev
+                  </span>
+                  <span className="block text-[13.5px] font-bold text-[#0f172a] tracking-[-0.015em] leading-tight mt-1 truncate">
+                    {portalLabel}
+                  </span>
+                </div>
               </div>
             </div>
 
-            <nav className="flex-1 px-3 py-3 space-y-1">
+            <nav className="flex-1 overflow-y-auto px-3 pt-4 pb-3 space-y-1">
+              <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#64748b]">
+                Navegação
+              </p>
               {navItems.map((item) => {
                 const active = item.match(pathname);
                 return (
@@ -151,12 +163,18 @@ export default function Sidebar() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] transition-colors ${
                       active
                         ? "bg-[#ebf3fc] text-[#124e82] font-semibold"
-                        : "text-[#475569] hover:bg-[#f8fafc] hover:text-[#0f172a]"
+                        : "text-[#475569] font-medium hover:bg-[#f4f7fb] hover:text-[#0f172a]"
                     }`}
                   >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[#1b72b8]"
+                      />
+                    )}
                     <item.icon
                       className={`w-[18px] h-[18px] shrink-0 ${
                         active ? "text-[#1b72b8]" : "text-[#64748b]"
@@ -168,7 +186,7 @@ export default function Sidebar() {
               })}
             </nav>
 
-            <div className="p-3 border-t border-[#dce4ee]">
+            <div className="p-3 border-t border-[#dce4ee] shrink-0">
               <button
                 type="button"
                 onClick={handleLogout}
@@ -185,15 +203,15 @@ export default function Sidebar() {
 
       {/* Sidebar fixa desktop (lg+) */}
       <aside
-        className={`hidden lg:flex sticky top-0 h-screen bg-white border-r border-[#dce4ee] flex-col shrink-0 z-30 transition-[width] duration-200 ease-out ${
-          collapsed ? "w-[74px]" : "w-[248px]"
+        className={`hidden lg:flex sticky top-0 self-start h-screen supports-[height:100dvh]:h-dvh bg-white border-r border-[#dce4ee] flex-col shrink-0 z-30 overflow-hidden transition-[width] duration-200 ease-out ${
+          collapsed ? "w-[74px]" : "w-[252px]"
         }`}
       >
         <div className="h-1 eco-stripe-bar w-full shrink-0" />
 
         {/* Logo + botão recolher */}
         <div
-          className={`h-[68px] border-b border-[#dce4ee] flex items-center ${
+          className={`h-[66px] border-b border-[#edf2f7] flex items-center shrink-0 ${
             collapsed ? "justify-center px-2" : "justify-between px-4"
           }`}
         >
@@ -214,7 +232,7 @@ export default function Sidebar() {
             onClick={() => setCollapsed((v) => !v)}
             aria-label={collapsed ? "Expandir menu lateral" : "Recolher menu lateral"}
             title={collapsed ? "Expandir menu" : "Recolher menu"}
-            className="w-8 h-8 rounded-lg text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a] flex items-center justify-center transition-colors shrink-0"
+            className="w-8 h-8 rounded-lg border border-transparent text-[#64748b] hover:border-[#dce4ee] hover:bg-[#f4f8ff] hover:text-[#1b72b8] flex items-center justify-center transition-colors shrink-0"
           >
             {collapsed ? (
               <PanelLeftOpen className="w-[18px] h-[18px]" />
@@ -224,25 +242,41 @@ export default function Sidebar() {
           </button>
         </div>
 
-        {/* Contexto do portal */}
-        {!collapsed && (
-          <div className="px-4 pt-4 pb-1">
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#f3f6fa] border border-[#dce4ee]">
-              <PortalIcon className="w-4 h-4 text-[#1b72b8] shrink-0" />
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#0f172a] leading-tight truncate">
-                  EcoPrev
-                </p>
-                <p className="text-[11px] text-[#475569] leading-tight truncate">
-                  {portalLabel}
-                </p>
-              </div>
+        {/* Faixa de identidade do portal */}
+        <div
+          title={collapsed ? `EcoPrev — ${portalLabel}` : undefined}
+          className={`bg-gradient-to-r from-[#f4f8ff] to-[#fafcff] border-b border-[#e2eaf4] shrink-0 select-none ${
+            collapsed ? "py-3 px-2 flex justify-center" : "px-4 py-3.5"
+          }`}
+        >
+          <div className={`flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b72b8] to-[#124e82] text-white shadow-[0_2px_8px_rgba(27,114,184,0.22)] ring-2 ring-[#dceafb] flex items-center justify-center shrink-0">
+              <PortalIcon className="w-[18px] h-[18px]" strokeWidth={2.1} />
             </div>
+            {!collapsed && (
+              <div className="min-w-0">
+                <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1b72b8] leading-none">
+                  EcoPrev
+                </span>
+                <span className="block text-[13.5px] font-bold text-[#0f172a] tracking-[-0.015em] leading-tight mt-1 truncate">
+                  {portalLabel}
+                </span>
+              </div>
+            )}
           </div>
-        )}
+        </div>
 
         {/* Links principais */}
-        <nav className={`flex-1 py-4 space-y-1 ${collapsed ? "px-2.5" : "px-3"}`}>
+        <nav
+          className={`flex-1 overflow-y-auto pt-4 pb-3 space-y-1 ${
+            collapsed ? "px-2.5" : "px-3"
+          }`}
+        >
+          {!collapsed && (
+            <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#64748b]">
+              Navegação
+            </p>
+          )}
           {navItems.map((item) => {
             const active = item.match(pathname);
             return (
@@ -250,14 +284,20 @@ export default function Sidebar() {
                 key={item.href}
                 href={item.href}
                 title={collapsed ? item.name : undefined}
-                className={`flex items-center gap-3 py-2.5 rounded-xl text-[13.5px] transition-colors ${
+                className={`relative flex items-center gap-3 py-2.5 rounded-xl text-[13.5px] transition-colors ${
                   collapsed ? "justify-center px-0" : "px-3"
                 } ${
                   active
-                    ? "bg-[#ebf3fc] text-[#124e82] font-semibold shadow-[inset_3px_0_0_#1b72b8]"
-                    : "text-[#475569] font-medium hover:bg-[#f8fafc] hover:text-[#0f172a]"
+                    ? "bg-[#ebf3fc] text-[#124e82] font-semibold"
+                    : "text-[#475569] font-medium hover:bg-[#f4f7fb] hover:text-[#0f172a]"
                 }`}
               >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[#1b72b8]"
+                  />
+                )}
                 <item.icon
                   className={`w-[18px] h-[18px] shrink-0 ${
                     active ? "text-[#1b72b8]" : "text-[#64748b]"
@@ -271,7 +311,7 @@ export default function Sidebar() {
 
         {/* Rodapé / Sair */}
         <div
-          className={`border-t border-[#dce4ee] py-3 ${
+          className={`border-t border-[#dce4ee] py-3 shrink-0 ${
             collapsed ? "px-2.5" : "px-3"
           }`}
         >
