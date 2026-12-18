@@ -319,9 +319,6 @@ function LandingContent() {
             <a href="#validar" className="hover:text-[#1b72b8] transition-colors">
               Validar laudo
             </a>
-            <a href="#acesso" className="hover:text-[#1b72b8] transition-colors">
-              Acesso restrito
-            </a>
           </nav>
 
           <a
