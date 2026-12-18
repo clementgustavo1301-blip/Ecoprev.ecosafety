@@ -241,26 +241,40 @@ export default function DoctorSettingsPage() {
   const cleanCrmDisplay = formatCrm(crm, "CRM/UF 000000");
 
   return (
-    <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className="min-h-screen w-full bg-[#eef3f9] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <Link
             href="/doctor/dashboard"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#1b72b8] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#425466] hover:text-[#0f4c81] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar para a fila pericial</span>
           </Link>
         </div>
 
-        <header className="space-y-1">
-          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#0f172a] tracking-tight">
-            Perfil e certificado digital A1
-          </h1>
-          <p className="text-sm text-[#475569]">
-            Mantenha sua identificação profissional atualizada e gerencie o arquivo .pfx/.p12
-            usado na assinatura PAdES dos laudos.
-          </p>
+        <header className="surface-dark-hero rounded-2xl p-6 text-white relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-dot-grid-dark opacity-40"
+          />
+          <div className="relative z-10 flex items-start gap-4">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#1b72b8] ring-1 ring-white/25 text-white shadow-[0_6px_16px_-4px_rgba(56,189,248,0.45)] flex items-center justify-center shrink-0">
+              <FileKey2 className="w-5 h-5" />
+            </div>
+            <div className="space-y-1 min-w-0">
+              <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#7dd3fc]">
+                Configurações do perito
+              </span>
+              <h1 className="text-2xl sm:text-[28px] font-extrabold text-white tracking-[-0.02em]">
+                Perfil e certificado digital A1
+              </h1>
+              <p className="text-sm text-[#cfe4fa]">
+                Mantenha sua identificação profissional atualizada e gerencie o arquivo .pfx/.p12
+                usado na assinatura PAdES dos laudos.
+              </p>
+            </div>
+          </div>
         </header>
 
         {successMsg && (
