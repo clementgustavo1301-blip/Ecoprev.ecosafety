@@ -105,6 +105,14 @@
     -webkit-touch-callout: none;
   }
 
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
   button:disabled,
   input:disabled,
   select:disabled,
@@ -421,28 +429,6 @@
     }
   }
 
-  .modal-sheet-mobile {
-    opacity: 1;
-    transform: translateY(0);
-    transition: transform 320ms var(--ease-drawer), opacity 200ms var(--ease-out);
-    @starting-style {
-      opacity: 0.9;
-      transform: translateY(100%);
-    }
-  }
-
-  @media (min-width: 640px) {
-    .modal-sheet-mobile {
-      transform: scale(1) translateY(0);
-      transform-origin: center;
-      transition: opacity 200ms var(--ease-out), transform 260ms var(--ease-out);
-      @starting-style {
-        opacity: 0;
-        transform: scale(0.96) translateY(6px);
-      }
-    }
-  }
-
   .drawer-panel-left {
     transform: translateX(0);
     transition: transform 320ms var(--ease-drawer);
@@ -468,7 +454,6 @@
     color: #1e293b;
     font-size: 0.9375rem;
     line-height: 1.72;
-    overflow-wrap: anywhere;
   }
 
   .report-prose h1,
@@ -498,13 +483,7 @@
 
   .report-prose p {
     margin-bottom: 0.75rem;
-    text-align: left;
-  }
-
-  @media (min-width: 640px) {
-    .report-prose p {
-      text-align: justify;
-    }
+    text-align: justify;
   }
 
   .report-prose ul,
@@ -546,35 +525,9 @@
     animation: fadeInSoft 200ms ease forwards;
   }
 
-  .modal-panel,
-  .modal-sheet-mobile {
+  .modal-panel {
     transform: none;
     transition: opacity 160ms ease;
-    @starting-style {
-      opacity: 0;
-    }
-  }
-
-  .modal-sheet-mobile {
-    opacity: 1;
-    transform: translateY(0);
-    transition: transform 320ms var(--ease-drawer), opacity 200ms var(--ease-out);
-    @starting-style {
-      opacity: 0.9;
-      transform: translateY(100%);
-    }
-  }
-
-  @media (min-width: 640px) {
-    .modal-sheet-mobile {
-      transform: scale(1) translateY(0);
-      transform-origin: center;
-      transition: opacity 200ms var(--ease-out), transform 260ms var(--ease-out);
-      @starting-style {
-        opacity: 0;
-        transform: scale(0.96) translateY(6px);
-      }
-    }
   }
 
   .drawer-panel-left {
@@ -609,19 +562,4 @@
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-}
-
-/* Unlayered so Tailwind v4 @layer components/utilities never shrink inputs below 16px on touch (prevents iOS Safari auto-zoom) */
-@media (pointer: coarse) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="button"]):not([type="submit"]),
-  textarea,
-  select {
-    font-size: 16px;
-  }
-}
-
-/* Avoid duplicate native clear icon beside custom clear buttons */
-input[type="search"]::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
 }

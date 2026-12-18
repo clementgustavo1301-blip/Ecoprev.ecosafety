@@ -45,7 +45,7 @@ export default function RootLayout({
       <body className="bg-[#eef3f9] text-[#0a192f] font-sans antialiased selection:bg-[#1b72b8]/20 selection:text-[#0b2545]">
         <div className="flex min-h-screen supports-[min-height:100dvh]:min-h-dvh flex-col lg:flex-row">
           <Sidebar />
-          <main className="flex-1 min-w-0 flex flex-col">
+          <main className="flex-1 min-w-0 min-h-screen supports-[min-height:100dvh]:min-h-dvh">
             {children}
           </main>
         </div>

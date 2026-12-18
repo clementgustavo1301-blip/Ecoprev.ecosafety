@@ -21,16 +21,11 @@ export default function Sidebar() {
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
   // Exibir barra lateral exclusivamente nas áreas autenticadas (médico e parceiro)
@@ -96,33 +91,26 @@ export default function Sidebar() {
   return (
     <>
       {/* Barra superior mobile (< lg) */}
-      <header className="lg:hidden sticky top-0 z-40 glass-chrome border-b border-[#0a192f]/[0.09] pt-[env(safe-area-inset-top,0px)]">
-        <div className="h-1 eco-stripe-bar w-full" />
-        <div className="h-14 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] flex items-center justify-between gap-3">
+      <header className="lg:hidden sticky top-0 z-40 glass-chrome border-b border-[#dce4ee] px-4 pt-[env(safe-area-inset-top,0px)]">
+        <div className="h-14 flex items-center justify-between">
           <Link
             href={isDoctor ? "/doctor/dashboard" : "/partner/dashboard"}
-            className="flex items-center gap-2.5 min-h-[44px] min-w-0"
+            className="flex items-center gap-2.5"
           >
             <img
               src="/letterhead/ecoclinic-logo.png"
               alt="Ecoclinic Medicina do Trabalho"
               width={296}
               height={152}
-              className="h-7 w-auto object-contain shrink-0"
+              className="h-7 w-auto object-contain"
             />
-            <span className="h-5 w-px bg-[#0a192f]/12 shrink-0" />
-            <span className="text-[13px] font-extrabold tracking-tight text-[#071a2f] truncate">
-              EcoPrev
-            </span>
           </Link>
 
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Abrir menu de navegação"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-drawer"
-            className="w-11 h-11 rounded-xl bg-[#071a2f] text-white shadow-[0_4px_12px_-2px_rgba(7,26,47,0.35)] ring-1 ring-inset ring-white/15 flex items-center justify-center active:scale-[0.96] transition-[transform,background-color] duration-150 ease-[var(--ease-out)] shrink-0"
+            className="w-10 h-10 rounded-lg border border-[#dce4ee] bg-[#f8fafc] text-[#0f172a] flex items-center justify-center hover:bg-[#ebf3fc] hover:text-[#1b72b8] active:scale-[0.97] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)]"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -132,20 +120,16 @@ export default function Sidebar() {
       {/* Drawer mobile */}
       {mobileOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 bg-[#071a2f]/50 backdrop-blur-[2px] flex overscroll-contain modal-backdrop"
+          className="lg:hidden fixed inset-0 z-50 bg-[#0f172a]/40 backdrop-blur-[2px] flex modal-backdrop"
           onClick={() => setMobileOpen(false)}
         >
           <aside
-            id="mobile-nav-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu de navegação"
-            className="w-72 max-w-[85vw] bg-gradient-to-b from-[#071a2f] via-[#0a2340] to-[#081b31] text-white h-screen supports-[height:100dvh]:h-dvh pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] border-r border-white/10 shadow-2xl flex flex-col drawer-panel-left overscroll-contain"
+            className="w-72 max-w-[85vw] bg-gradient-to-b from-[#071a2f] via-[#0a2340] to-[#081b31] text-white h-screen supports-[height:100dvh]:h-dvh border-r border-white/10 shadow-2xl flex flex-col drawer-panel-left"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="h-1 eco-stripe-bar w-full shrink-0" />
-            <div className="px-4 border-b border-white/10">
-              <div className="h-16 flex items-center justify-between gap-2">
+            <div className="px-4 pt-[env(safe-area-inset-top,0px)] border-b border-white/10">
+              <div className="h-16 flex items-center justify-between">
                 <div className="bg-white rounded-xl px-2.5 py-1.5 shadow-sm">
                   <img
                     src="/letterhead/ecoclinic-logo.png"
@@ -159,7 +143,7 @@ export default function Sidebar() {
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Fechar menu"
-                  className="w-11 h-11 rounded-xl text-[#94a3b8] hover:bg-white/10 hover:text-white active:scale-[0.96] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] flex items-center justify-center shrink-0"
+                  className="w-9 h-9 rounded-lg text-[#94a3b8] hover:bg-white/10 hover:text-white active:scale-[0.97] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] flex items-center justify-center"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -195,7 +179,7 @@ export default function Sidebar() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`relative flex items-center gap-3 px-3 py-3 min-h-[44px] rounded-xl text-sm active:scale-[0.98] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] ${
+                    className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] active:scale-[0.98] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] ${
                       active
                         ? "bg-[#1b72b8]/30 text-white font-semibold ring-1 ring-inset ring-[#60a5fa]/35"
                         : "text-[#cbd5e1] font-medium hover:bg-white/[0.07] hover:text-white"
@@ -224,7 +208,7 @@ export default function Sidebar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="w-full flex items-center gap-3 px-3.5 py-3 min-h-[44px] rounded-xl text-sm font-medium text-[#cbd5e1] hover:bg-[#ef4444]/15 hover:text-[#fca5a5] active:scale-[0.98] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] disabled:opacity-50"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#cbd5e1] hover:bg-[#ef4444]/15 hover:text-[#fca5a5] active:scale-[0.98] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)] disabled:opacity-50"
               >
                 <LogOut className="w-[18px] h-[18px] shrink-0" />
                 <span>{loggingOut ? "Saindo..." : "Sair da conta"}</span>

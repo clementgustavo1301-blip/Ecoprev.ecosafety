@@ -61,10 +61,10 @@ export default async function PartnerDashboard() {
   }));
 
   return (
-    <div className="flex-1 w-full bg-[#eef3f9] px-4 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-10 lg:py-8">
-      <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
+    <div className="min-h-screen w-full bg-[#eef3f9] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <div className="max-w-6xl mx-auto space-y-6">
         {/* Banner de cabeçalho midnight navy */}
-        <header className="surface-dark-hero rounded-2xl p-5 sm:p-7 text-white relative overflow-hidden">
+        <header className="surface-dark-hero rounded-2xl p-6 sm:p-7 text-white relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-dot-grid-dark opacity-45"
@@ -107,7 +107,7 @@ export default async function PartnerDashboard() {
 
             <Link
               href="/partner/new-case"
-              className="btn-hero-light w-full sm:w-auto inline-flex items-center justify-center gap-2 text-sm font-bold px-5 py-2.5 min-h-[44px] rounded-xl shrink-0 self-stretch sm:self-start md:self-auto"
+              className="btn-hero-light inline-flex items-center justify-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl shrink-0 self-start md:self-auto"
             >
               <Plus className="w-4 h-4 text-[#1b72b8]" strokeWidth={2.6} />
               <span>Novo atendimento</span>
@@ -118,11 +118,11 @@ export default async function PartnerDashboard() {
         {/* 3 KPI cards independentes com faixa superior e ícones gradientes */}
         <section
           aria-label="Resumo dos atendimentos"
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-4"
         >
           <div className="surface-sheet rounded-2xl overflow-hidden">
             <div className="h-1 bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-[#60a5fa]" />
-            <div className="p-4 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#eff6ff]/50 to-white">
+            <div className="p-5 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#eff6ff]/50 to-white">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#425466]">
                   Total registrado
@@ -140,7 +140,7 @@ export default async function PartnerDashboard() {
 
           <div className="surface-sheet rounded-2xl overflow-hidden">
             <div className="h-1 bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fcd34d]" />
-            <div className="p-4 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#fffbeb]/70 to-white">
+            <div className="p-5 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#fffbeb]/70 to-white">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#92400e]">
                   Em processamento
@@ -158,7 +158,7 @@ export default async function PartnerDashboard() {
 
           <div className="surface-sheet rounded-2xl overflow-hidden">
             <div className="h-1 bg-gradient-to-r from-[#0f766e] via-[#059669] to-[#34d399]" />
-            <div className="p-4 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#ecfdf5]/70 to-white">
+            <div className="p-5 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#ecfdf5]/70 to-white">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#065f46]">
                   Homologados

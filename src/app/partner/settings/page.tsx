@@ -125,26 +125,26 @@ export default function PartnerSettingsPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 w-full bg-[#eef3f9] px-4 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-10 lg:py-8">
-        <div className="max-w-5xl mx-auto space-y-5 sm:space-y-6" aria-busy="true" aria-label="Carregando dados da empresa">
-          <div className="h-5 w-48 max-w-full skeleton" />
+      <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="max-w-5xl mx-auto space-y-6" aria-busy="true" aria-label="Carregando dados da empresa">
+          <div className="h-5 w-48 skeleton" />
           <div className="space-y-2">
-            <div className="h-8 w-56 max-w-full skeleton" />
+            <div className="h-8 w-56 skeleton" />
             <div className="h-4 w-96 max-w-full skeleton" />
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-            <div className="lg:col-span-8 surface-sheet rounded-2xl p-4 sm:p-6 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-8 surface-sheet rounded-2xl p-6 space-y-5">
               <div className="h-10 w-full skeleton" />
               <div className="h-10 w-full skeleton" />
               <div className="h-10 w-full skeleton" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div className="h-10 skeleton" />
                 <div className="h-10 skeleton" />
               </div>
               <div className="h-16 w-full skeleton" />
             </div>
-            <div className="lg:col-span-4 surface-sheet rounded-2xl p-4 sm:p-5 space-y-3">
-              <div className="h-4 w-40 max-w-full skeleton" />
+            <div className="lg:col-span-4 surface-sheet rounded-2xl p-5 space-y-3">
+              <div className="h-4 w-40 skeleton" />
               <div className="h-32 w-full skeleton rounded-xl" />
             </div>
           </div>
@@ -154,32 +154,32 @@ export default function PartnerSettingsPage() {
   }
 
   return (
-    <div className="flex-1 w-full bg-[#eef3f9] px-4 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-10 lg:py-8">
-      <div className="max-w-5xl mx-auto space-y-5 sm:space-y-6">
+    <div className="min-h-screen w-full bg-[#eef3f9] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <Link
             href="/partner/dashboard"
-            className="inline-flex items-center gap-2 py-1 min-h-[36px] text-sm font-semibold text-[#425466] hover:text-[#0f4c81] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#425466] hover:text-[#0f4c81] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar para meus atendimentos</span>
           </Link>
         </div>
 
-        <header className="surface-dark-hero rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden">
+        <header className="surface-dark-hero rounded-2xl p-6 text-white relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-dot-grid-dark opacity-40"
           />
-          <div className="relative z-10 flex items-start gap-3 sm:gap-4">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#1b72b8] ring-1 ring-white/25 text-white shadow-[0_6px_16px_-4px_rgba(56,189,248,0.45)] flex items-center justify-center shrink-0">
+          <div className="relative z-10 flex items-start gap-4">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#1b72b8] ring-1 ring-white/25 text-white shadow-[0_6px_16px_-4px_rgba(56,189,248,0.45)] flex items-center justify-center shrink-0">
               <Building2 className="w-5 h-5" />
             </div>
             <div className="space-y-1 min-w-0">
               <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#7dd3fc]">
                 Cadastro da empresa
               </span>
-              <h1 className="text-xl sm:text-[28px] font-extrabold text-white tracking-[-0.02em]">
+              <h1 className="text-2xl sm:text-[28px] font-extrabold text-white tracking-[-0.02em]">
                 Dados da empresa
               </h1>
               <p className="text-sm text-[#cfe4fa]">
@@ -213,15 +213,15 @@ export default function PartnerSettingsPage() {
             className="lg:col-span-8 surface-sheet rounded-2xl overflow-hidden"
           >
             <div className="h-1 eco-stripe-bar w-full" />
-            <div className="px-4 sm:px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fafc]">
+            <div className="px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fafc]">
               <h2 className="text-sm font-bold text-[#0f172a]">
                 Cadastro corporativo
               </h2>
             </div>
 
-            <div className="p-4 sm:p-6 space-y-4">
+            <div className="p-6 space-y-4">
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 mb-1.5">
+                <div className="flex items-center justify-between mb-1.5">
                   <label className="text-[13px] font-semibold text-[#1e293b]">
                     CNPJ da empresa
                   </label>
@@ -229,7 +229,7 @@ export default function PartnerSettingsPage() {
                     Consulta Receita Federal
                   </span>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-2">
+                <div className="flex gap-2">
                   <input
                     type="text"
                     inputMode="numeric"
@@ -238,13 +238,13 @@ export default function PartnerSettingsPage() {
                     onChange={(e) => setCnpj(formatCnpj(e.target.value))}
                     placeholder="00.000.000/0001-00"
                     maxLength={18}
-                    className="input-field font-mono flex-1 min-w-0"
+                    className="input-field font-mono flex-1"
                   />
                   <button
                     type="button"
                     onClick={handleFetchCnpj}
                     disabled={fetchingCnpj || cnpj.replace(/\D/g, "").length !== 14}
-                    className="btn-secondary btn-label-stack w-full sm:w-auto px-4 py-2.5 sm:py-0 min-h-[44px] sm:min-h-0 rounded-xl text-xs font-semibold shrink-0 disabled:opacity-45"
+                    className="btn-secondary btn-label-stack px-4 rounded-xl text-xs font-semibold shrink-0 disabled:opacity-45"
                   >
                     <span
                       className={`inline-flex items-center gap-1.5 whitespace-nowrap ${
@@ -334,7 +334,7 @@ export default function PartnerSettingsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="btn-primary btn-label-stack w-full sm:w-auto text-sm font-semibold px-5 py-2.5 min-h-[44px] rounded-xl disabled:opacity-50"
+                  className="btn-primary btn-label-stack text-sm font-semibold px-5 py-2.5 rounded-xl disabled:opacity-50"
                 >
                   <span
                     className={`inline-flex items-center gap-2 ${

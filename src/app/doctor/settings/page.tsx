@@ -199,36 +199,36 @@ export default function DoctorSettingsPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 w-full bg-[#eef3f9] px-4 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-10 lg:py-8">
-        <div className="max-w-5xl mx-auto space-y-5 sm:space-y-6" aria-busy="true" aria-label="Carregando configurações">
-          <div className="h-5 w-44 max-w-full skeleton" />
+      <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <div className="max-w-5xl mx-auto space-y-6" aria-busy="true" aria-label="Carregando configurações">
+          <div className="h-5 w-44 skeleton" />
           <div className="space-y-2">
             <div className="h-8 w-80 max-w-full skeleton" />
             <div className="h-4 w-96 max-w-full skeleton" />
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-            <div className="lg:col-span-8 space-y-5 sm:space-y-6">
-              <div className="surface-sheet rounded-2xl p-4 sm:p-6 space-y-4">
-                <div className="h-4 w-44 max-w-full skeleton" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-8 space-y-6">
+              <div className="surface-sheet rounded-2xl p-6 space-y-4">
+                <div className="h-4 w-44 skeleton" />
                 <div className="h-10 w-full skeleton" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div className="h-10 skeleton" />
                   <div className="h-10 skeleton" />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div className="h-10 skeleton" />
                   <div className="h-10 skeleton" />
                 </div>
               </div>
-              <div className="surface-sheet rounded-2xl p-4 sm:p-6 space-y-4">
-                <div className="h-5 w-60 max-w-full skeleton" />
+              <div className="surface-sheet rounded-2xl p-6 space-y-4">
+                <div className="h-5 w-60 skeleton" />
                 <div className="h-24 w-full skeleton rounded-xl" />
                 <div className="h-11 w-full skeleton" />
               </div>
             </div>
             <div className="lg:col-span-4 space-y-4">
-              <div className="surface-sheet rounded-2xl p-4 sm:p-5 space-y-4">
-                <div className="h-4 w-36 max-w-full skeleton" />
+              <div className="surface-sheet rounded-2xl p-5 space-y-4">
+                <div className="h-4 w-36 skeleton" />
                 <div className="h-32 w-full skeleton rounded-xl" />
               </div>
             </div>
@@ -241,32 +241,32 @@ export default function DoctorSettingsPage() {
   const cleanCrmDisplay = formatCrm(crm, "CRM/UF 000000");
 
   return (
-    <div className="flex-1 w-full bg-[#eef3f9] px-4 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-10 lg:py-8">
-      <div className="max-w-5xl mx-auto space-y-5 sm:space-y-6">
+    <div className="min-h-screen w-full bg-[#eef3f9] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <Link
             href="/doctor/dashboard"
-            className="inline-flex items-center gap-2 py-1 min-h-[36px] text-sm font-semibold text-[#425466] hover:text-[#0f4c81] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#425466] hover:text-[#0f4c81] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar para a fila pericial</span>
           </Link>
         </div>
 
-        <header className="surface-dark-hero rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden">
+        <header className="surface-dark-hero rounded-2xl p-6 text-white relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-dot-grid-dark opacity-40"
           />
-          <div className="relative z-10 flex items-start gap-3 sm:gap-4">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#1b72b8] ring-1 ring-white/25 text-white shadow-[0_6px_16px_-4px_rgba(56,189,248,0.45)] flex items-center justify-center shrink-0">
+          <div className="relative z-10 flex items-start gap-4">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#1b72b8] ring-1 ring-white/25 text-white shadow-[0_6px_16px_-4px_rgba(56,189,248,0.45)] flex items-center justify-center shrink-0">
               <FileKey2 className="w-5 h-5" />
             </div>
             <div className="space-y-1 min-w-0">
               <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#7dd3fc]">
                 Configurações do perito
               </span>
-              <h1 className="text-xl sm:text-[28px] font-extrabold text-white tracking-[-0.02em]">
+              <h1 className="text-2xl sm:text-[28px] font-extrabold text-white tracking-[-0.02em]">
                 Perfil e certificado digital A1
               </h1>
               <p className="text-sm text-[#cfe4fa]">
@@ -302,13 +302,13 @@ export default function DoctorSettingsPage() {
               onSubmit={handleSave}
               className="surface-sheet rounded-2xl overflow-hidden"
             >
-              <div className="px-4 sm:px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fafc]">
+              <div className="px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fafc]">
                 <h2 className="text-sm font-bold text-[#0f172a]">
                   Identificação profissional
                 </h2>
               </div>
 
-              <div className="p-4 sm:p-6 space-y-4">
+              <div className="p-6 space-y-4">
                 <div>
                   <label className="text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-[#1b72b8]" />
@@ -384,7 +384,7 @@ export default function DoctorSettingsPage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="btn-primary btn-label-stack w-full sm:w-auto text-sm font-semibold px-5 py-2.5 min-h-[44px] rounded-xl disabled:opacity-50"
+                    className="btn-primary btn-label-stack text-sm font-semibold px-5 py-2.5 rounded-xl disabled:opacity-50"
                   >
                     <span
                       className={`inline-flex items-center gap-2 ${
@@ -408,7 +408,7 @@ export default function DoctorSettingsPage() {
             {/* Certificado Digital A1 */}
             <div className="surface-sheet rounded-2xl overflow-hidden">
               <div className="h-1 eco-stripe-bar w-full" />
-              <div className="px-4 sm:px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fbff] flex flex-wrap items-center justify-between gap-3">
+              <div className="px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fbff] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-[#ebf3fc] border border-[#c7ddf7] text-[#1b72b8] flex items-center justify-center shrink-0">
                     <FileKey2 className="w-4 h-4" />
@@ -440,7 +440,7 @@ export default function DoctorSettingsPage() {
                 )}
               </div>
 
-              <div className="p-4 sm:p-6 space-y-5">
+              <div className="p-6 space-y-5">
                 {certSuccessMsg && (
                   <div className="bg-[#ecfdf5] border border-[#a7f3d0] text-[#065f46] px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#0b8765] shrink-0" />
@@ -460,7 +460,7 @@ export default function DoctorSettingsPage() {
 
                 {certificate && (
                   <div className="bg-[#f4f8ff] border border-[#c7ddf7] rounded-xl p-4 space-y-3 text-xs">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div className="flex items-start justify-between gap-3">
                       <div className="space-y-0.5 min-w-0">
                         <p className="font-semibold text-[#124e82]">
                           Certificado cadastrado
@@ -479,7 +479,7 @@ export default function DoctorSettingsPage() {
                         type="button"
                         onClick={handleRemoveCertificate}
                         disabled={removingCert}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-0 rounded-lg bg-white hover:bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-xs font-semibold active:scale-[0.97] transition-[transform,background-color] duration-150 ease-[var(--ease-out)] shrink-0 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-xs font-semibold active:scale-[0.97] transition-[transform,background-color] duration-150 ease-[var(--ease-out)] shrink-0 disabled:opacity-50"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>{removingCert ? "Removendo..." : "Remover"}</span>
@@ -541,7 +541,7 @@ export default function DoctorSettingsPage() {
                       type="file"
                       accept=".pfx,.p12"
                       onChange={(e) => setCertFile(e.target.files?.[0] || null)}
-                      className="w-full bg-[#f8fafc] border border-dashed border-[#94a3b8] hover:border-[#1b72b8] rounded-xl px-3.5 py-2.5 text-xs text-[#1e293b] file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#ebf3fc] file:text-[#124e82] hover:file:bg-[#dceafb] cursor-pointer transition-colors"
+                      className="w-full bg-[#f8fafc] border border-dashed border-[#94a3b8] hover:border-[#1b72b8] rounded-xl px-3.5 py-2.5 text-xs text-[#1e293b] file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#ebf3fc] file:text-[#124e82] hover:file:bg-[#dceafb] cursor-pointer transition-colors"
                     />
                   </div>
 
@@ -561,13 +561,13 @@ export default function DoctorSettingsPage() {
                         onChange={(e) => setCertPassword(e.target.value)}
                         placeholder="Digite a senha do arquivo .pfx / .p12"
                         autoComplete="off"
-                        className="input-field pr-12"
+                        className="input-field pr-11"
                       />
                       <button
                         type="button"
                         onClick={() => setShowCertPassword((v) => !v)}
                         aria-label={showCertPassword ? "Ocultar senha" : "Mostrar senha"}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg text-[#64748b] hover:text-[#0f172a] flex items-center justify-center"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-md text-[#64748b] hover:text-[#0f172a] flex items-center justify-center"
                       >
                         {showCertPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -589,7 +589,7 @@ export default function DoctorSettingsPage() {
                     <button
                       type="submit"
                       disabled={uploadingCert || !certFile || !certPassword}
-                      className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 text-sm font-semibold px-5 py-2.5 min-h-[44px] rounded-xl disabled:opacity-45"
+                      className="btn-primary inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-xl disabled:opacity-45"
                     >
                       {uploadingCert ? (
                         <>

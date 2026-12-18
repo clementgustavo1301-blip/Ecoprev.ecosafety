@@ -147,10 +147,10 @@ export default async function DoctorDashboard() {
   const certExpired = Boolean(certificate && new Date() > certificate.validTo);
 
   return (
-    <div className="flex-1 w-full bg-[#eef3f9] px-4 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-10 lg:py-8">
-      <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
+    <div className="min-h-screen w-full bg-[#eef3f9] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <div className="max-w-6xl mx-auto space-y-6">
         {/* Banner de cabeçalho midnight navy */}
-        <header className="surface-dark-hero rounded-2xl p-5 sm:p-7 text-white relative overflow-hidden">
+        <header className="surface-dark-hero rounded-2xl p-6 sm:p-7 text-white relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-dot-grid-dark opacity-45"
@@ -188,10 +188,10 @@ export default async function DoctorDashboard() {
               </div>
             </div>
 
-            <div className="w-full sm:w-auto flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <Link
                 href="/doctor/settings"
-                className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold border backdrop-blur-xs active:scale-[0.97] transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] ${
+                className={`inline-flex items-center gap-2 whitespace-nowrap px-4 py-2.5 rounded-xl text-xs font-bold border backdrop-blur-xs active:scale-[0.97] transition-[transform,background-color,border-color] duration-150 ease-[var(--ease-out)] ${
                   certValid
                     ? 'bg-[#059669]/25 border-[#6ee7b7]/45 text-[#ecfdf5] hover:bg-[#059669]/35'
                     : certExpired
@@ -227,11 +227,11 @@ export default async function DoctorDashboard() {
         {/* 3 KPI cards independentes com faixa superior e ícones gradientes */}
         <section
           aria-label="Resumo da fila"
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-4"
         >
           <div className="surface-sheet rounded-2xl overflow-hidden">
             <div className="h-1 bg-gradient-to-r from-[#b45309] via-[#f59e0b] to-[#fcd34d]" />
-            <div className="p-4 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#fffbeb]/70 to-white">
+            <div className="p-5 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#fffbeb]/70 to-white">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#92400e]">
                   Aguardando revisão
@@ -251,7 +251,7 @@ export default async function DoctorDashboard() {
 
           <div className="surface-sheet rounded-2xl overflow-hidden">
             <div className="h-1 bg-gradient-to-r from-[#0c4a6e] via-[#1b72b8] to-[#38bdf8]" />
-            <div className="p-4 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#f0f9ff]/75 to-white">
+            <div className="p-5 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#f0f9ff]/75 to-white">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#0c4a6e]">
                   Em triagem pela IA
@@ -271,7 +271,7 @@ export default async function DoctorDashboard() {
 
           <div className="surface-sheet rounded-2xl overflow-hidden">
             <div className="h-1 bg-gradient-to-r from-[#0f766e] via-[#059669] to-[#34d399]" />
-            <div className="p-4 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#ecfdf5]/70 to-white">
+            <div className="p-5 sm:p-6 flex items-start justify-between gap-4 bg-gradient-to-br from-[#ecfdf5]/70 to-white">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#065f46]">
                   Laudos homologados
@@ -427,7 +427,7 @@ export default async function DoctorDashboard() {
                     <div key={c.id} className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-bold text-[#0f172a] text-sm [overflow-wrap:anywhere]">
+                          <p className="font-bold text-[#0f172a] text-sm">
                             {c.patientName}
                           </p>
                           <p className="text-xs text-[#475569] truncate mt-0.5">
@@ -459,12 +459,12 @@ export default async function DoctorDashboard() {
                       {c.status === 'PENDING_REVIEW' ? (
                         <Link
                           href={`/doctor/review/${c.id}`}
-                          className="btn-primary w-full inline-flex items-center justify-center text-xs font-semibold px-4 py-2.5 min-h-[44px] rounded-xl"
+                          className="btn-primary w-full inline-flex items-center justify-center text-xs font-semibold px-4 py-2.5 rounded-xl"
                         >
                           Revisar laudo
                         </Link>
                       ) : (
-                        <div className="w-full text-center bg-[#f1f5f9] border border-[#dce4ee] text-[#64748b] text-xs font-medium px-4 py-2.5 min-h-[44px] flex items-center justify-center rounded-xl">
+                        <div className="w-full text-center bg-[#f1f5f9] border border-[#dce4ee] text-[#64748b] text-xs font-medium px-4 py-2.5 rounded-xl">
                           Processando IA...
                         </div>
                       )}
@@ -603,7 +603,7 @@ export default async function DoctorDashboard() {
                       <Link
                         href={`/api/report/download/${c.id}`}
                         target="_blank"
-                        className="btn-tint flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2.5 min-h-[44px] rounded-xl"
+                        className="btn-tint flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl"
                       >
                         <FileText className="w-3.5 h-3.5 text-[#1b72b8]" />
                         <span>Abrir PDF</span>
@@ -612,7 +612,7 @@ export default async function DoctorDashboard() {
                         <Link
                           href={`/verificar/${encodeURIComponent(c.report.signatureCode)}`}
                           target="_blank"
-                          className="btn-secondary inline-flex items-center justify-center gap-1 text-xs font-semibold px-3.5 py-2.5 min-h-[44px] rounded-xl"
+                          className="btn-secondary inline-flex items-center justify-center gap-1 text-xs font-semibold px-3 py-2 rounded-xl"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>Validar</span>
