@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, ReactNode } from 'react';
-import { formatCountPt } from '@/lib/format';
+import { formatCnpj, formatCountPt } from '@/lib/format';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -265,6 +265,8 @@ export default function ReviewClient({
 
   useEffect(() => {
     if (!previewDoc && !showSignModal) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (previewDoc) {
@@ -274,7 +276,10 @@ export default function ReviewClient({
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [previewDoc, showSignModal, loading]);
 
   useEffect(() => {
@@ -415,59 +420,61 @@ export default function ReviewClient({
   return (
     <div className="flex flex-col gap-5 w-full">
       {/* Barra de controle sticky translúcida */}
-      <div className="sticky top-14 lg:top-3 z-20 glass-chrome border border-[#0f172a]/[0.08] shadow-[0_4px_20px_-6px_rgba(15,23,42,0.08)] rounded-xl p-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-[calc(3.75rem+env(safe-area-inset-top,0px))] lg:top-3 z-20 glass-chrome border border-[#0f172a]/[0.08] shadow-[0_4px_20px_-6px_rgba(15,23,42,0.08)] rounded-xl p-2 sm:p-2.5 sm:px-4 flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-2 sm:gap-3">
         <div
           role="group"
           aria-label="Modo de visualização"
-          className="inline-flex items-center gap-1 bg-[#f1f5f9] p-1 rounded-lg border border-[#0f172a]/[0.08]"
+          className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center gap-1 bg-[#f1f5f9] p-1 rounded-lg border border-[#0f172a]/[0.08]"
         >
           <button
             type="button"
             onClick={() => setViewMode('split')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 border active:scale-[0.97] transition-[transform,background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] ${
+            className={`px-1.5 sm:px-3 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-md text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap border active:scale-[0.97] transition-[transform,background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] ${
               viewMode === 'split'
                 ? 'bg-white text-[#124e82] shadow-2xs border-[#0f172a]/[0.08]'
                 : 'border-transparent text-[#475569] hover:text-[#0f172a]'
             }`}
           >
-            <Columns2 className="w-3.5 h-3.5 text-[#1b72b8]" />
-            <span>Comparar</span>
+            <Columns2 className="w-3.5 h-3.5 text-[#1b72b8] shrink-0" />
+            <span className="lg:hidden">Ambos</span>
+            <span className="hidden lg:inline">Comparar</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode('standard')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 border active:scale-[0.97] transition-[transform,background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] ${
+            className={`px-1.5 sm:px-3 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-md text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap border active:scale-[0.97] transition-[transform,background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] ${
               viewMode === 'standard'
                 ? 'bg-white text-[#124e82] shadow-2xs border-[#0f172a]/[0.08]'
                 : 'border-transparent text-[#475569] hover:text-[#0f172a]'
             }`}
           >
-            <Maximize2 className="w-3.5 h-3.5 text-[#1b72b8]" />
-            <span>Foco no laudo</span>
+            <Maximize2 className="w-3.5 h-3.5 text-[#1b72b8] shrink-0" />
+            <span className="sm:hidden">Laudo</span>
+            <span className="hidden sm:inline">Foco no laudo</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode('company')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 border active:scale-[0.97] transition-[transform,background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] ${
+            className={`px-1.5 sm:px-3 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-md text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap border active:scale-[0.97] transition-[transform,background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] ${
               viewMode === 'company'
                 ? 'bg-white text-[#124e82] shadow-2xs border-[#0f172a]/[0.08]'
                 : 'border-transparent text-[#475569] hover:text-[#0f172a]'
             }`}
           >
-            <Building2 className="w-3.5 h-3.5 text-[#b45309]" />
+            <Building2 className="w-3.5 h-3.5 text-[#b45309] shrink-0" />
             <span>Dossiê</span>
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="w-full lg:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <a
             href={`/api/report/download/${caseData.id}?preview=1`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-secondary inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg"
+            className="btn-secondary inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 min-h-[40px] sm:min-h-0 rounded-lg whitespace-nowrap"
             title="Abrir pré-visualização no papel timbrado ECOCLINIC"
           >
-            <Eye className="w-3.5 h-3.5 text-[#1b72b8]" />
+            <Eye className="w-3.5 h-3.5 text-[#1b72b8] shrink-0" />
             <span>Ver timbrado</span>
           </a>
 
@@ -475,7 +482,7 @@ export default function ReviewClient({
             type="button"
             onClick={handleReprocessAI}
             disabled={reprocessing || loading}
-            className="btn-secondary btn-label-stack text-xs font-semibold px-3 py-2 rounded-lg disabled:opacity-50"
+            className="btn-secondary btn-label-stack text-xs font-semibold px-3 py-2 min-h-[40px] sm:min-h-0 rounded-lg disabled:opacity-50"
             title="Reanalisar todos os PDFs e imagens anexados"
           >
             <span
@@ -483,7 +490,7 @@ export default function ReviewClient({
                 reprocessing ? 'invisible' : 'visible'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#1b72b8]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#1b72b8] shrink-0" />
               <span>Reprocessar IA</span>
             </span>
             <span
@@ -500,7 +507,7 @@ export default function ReviewClient({
             type="button"
             onClick={handleOpenSignModal}
             disabled={loading || reprocessing}
-            className="btn-verified btn-label-stack text-xs font-semibold px-4 py-2 rounded-lg disabled:opacity-50"
+            className="col-span-2 sm:col-span-1 btn-verified btn-label-stack text-xs font-semibold px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-lg disabled:opacity-50"
           >
             <span
               className={`inline-flex items-center gap-1.5 whitespace-nowrap ${
@@ -551,11 +558,11 @@ export default function ReviewClient({
               ? 'lg:col-span-12'
               : viewMode === 'split'
               ? 'lg:col-span-5'
-              : 'lg:col-span-4'
+              : 'hidden lg:block lg:col-span-4'
           }`}
         >
           <div className="surface-sheet rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#e2e8f0] bg-[#fffdf7] flex items-center justify-between gap-3">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#e2e8f0] bg-[#fffdf7] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-lg bg-[#fffbeb] border border-[#fde68a] text-[#b45309] flex items-center justify-center shrink-0">
                   <Building2 className="w-4 h-4" />
@@ -574,7 +581,7 @@ export default function ReviewClient({
               </span>
             </div>
 
-            <div className="p-5 space-y-5">
+            <div className="p-4 sm:p-5 space-y-4 sm:space-y-5">
               {/* Resumo de identificação */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#f8fafc] border border-[#e2e8f0] rounded-xl p-3.5 text-xs">
                 <div className="space-y-0.5 min-w-0">
@@ -585,8 +592,8 @@ export default function ReviewClient({
                       'Não informada'}
                   </p>
                   {caseData.partner?.cnpj && (
-                    <p className="font-mono text-[11px] text-[#64748b]">
-                      {caseData.partner.cnpj}
+                    <p className="font-mono text-[11px] text-[#64748b] tabular-nums">
+                      {formatCnpj(caseData.partner.cnpj)}
                     </p>
                   )}
                 </div>
@@ -608,8 +615,8 @@ export default function ReviewClient({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-xs font-bold text-[#0f172a] flex items-center gap-1.5">
                     <span>Relato clínico e ocupacional</span>
-                    <span className="font-normal text-[#64748b]">
-                      ({companyWords} palavras)
+                    <span className="font-normal text-[#64748b] tabular-nums">
+                      ({formatCountPt(companyWords, 'palavra', 'palavras')})
                     </span>
                   </h3>
 
@@ -618,7 +625,7 @@ export default function ReviewClient({
                       type="button"
                       onClick={handleCopyCompanyText}
                       disabled={!caseData.anamnesis}
-                      className="btn-secondary inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md disabled:opacity-40"
+                      className="btn-secondary inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 sm:py-1 min-h-[34px] sm:min-h-0 rounded-md disabled:opacity-40"
                     >
                       {copiedText ? (
                         <>
@@ -638,7 +645,7 @@ export default function ReviewClient({
                         type="button"
                         onClick={handleInsertIntoReport}
                         disabled={!caseData.anamnesis}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#ebf3fc] hover:bg-[#dceafb] border border-[#c7ddf7] text-[#124e82] transition-colors disabled:opacity-40"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1.5 sm:py-1 min-h-[34px] sm:min-h-0 rounded-md bg-[#ebf3fc] hover:bg-[#dceafb] border border-[#c7ddf7] text-[#124e82] transition-colors disabled:opacity-40"
                       >
                         {insertedText ? (
                           <>
@@ -656,7 +663,7 @@ export default function ReviewClient({
                   </div>
                 </div>
 
-                <div className="bg-[#f8fafc] border border-[#dce4ee] border-l-[3px] border-l-[#d97706] rounded-xl p-4 text-[13.5px] text-[#1e293b] leading-relaxed whitespace-pre-wrap max-h-[340px] overflow-y-auto">
+                <div className="bg-[#f8fafc] border border-[#dce4ee] border-l-[3px] border-l-[#d97706] rounded-xl p-3.5 sm:p-4 text-[13.5px] text-[#1e293b] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] max-h-[340px] overflow-y-auto overscroll-contain">
                   {caseData.anamnesis ? (
                     caseData.anamnesis
                   ) : (
@@ -689,7 +696,7 @@ export default function ReviewClient({
                       return (
                         <div
                           key={doc.id}
-                          className="p-3 rounded-xl border border-[#dce4ee] bg-white hover:border-[#99beff] transition-colors flex items-center justify-between gap-3"
+                          className="p-2.5 sm:p-3 rounded-xl border border-[#dce4ee] bg-white hover:border-[#99beff] transition-colors flex items-center justify-between gap-2 sm:gap-3"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             {isImg && doc.url ? (
@@ -732,7 +739,7 @@ export default function ReviewClient({
                               <button
                                 type="button"
                                 onClick={() => setPreviewDoc(doc)}
-                                className="btn-secondary text-[11px] font-semibold px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1"
+                                className="btn-secondary text-[11px] font-semibold px-2.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-lg inline-flex items-center gap-1"
                               >
                                 <Eye className="w-3.5 h-3.5 text-[#1b72b8]" />
                                 <span>Ver</span>
@@ -742,7 +749,7 @@ export default function ReviewClient({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`Abrir ${fileName} em nova aba`}
-                                className="w-8 h-8 rounded-lg border border-[#dce4ee] bg-[#f8fafc] hover:bg-[#ebf3fc] text-[#475569] hover:text-[#1b72b8] flex items-center justify-center transition-colors"
+                                className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-[#dce4ee] bg-[#f8fafc] hover:bg-[#ebf3fc] text-[#475569] hover:text-[#1b72b8] flex items-center justify-center transition-colors"
                               >
                                 <ExternalLink className="w-3.5 h-3.5" />
                               </a>
@@ -771,7 +778,7 @@ export default function ReviewClient({
           >
             <div className="surface-sheet rounded-2xl overflow-hidden flex flex-col">
               {/* Cabeçalho do editor com abas Editar / Leitura formatada */}
-              <div className="px-5 py-4 border-b border-[#e2e8f0] bg-[#f8fbff] flex flex-wrap items-center justify-between gap-3">
+              <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#e2e8f0] bg-[#f8fbff] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-[#ebf3fc] border border-[#c7ddf7] text-[#1b72b8] flex items-center justify-center shrink-0">
                     <FileText className="w-4 h-4" />
@@ -789,11 +796,11 @@ export default function ReviewClient({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="w-full sm:w-auto flex items-center gap-2">
                   <div
                     role="tablist"
                     aria-label="Modo do editor"
-                    className="relative grid grid-cols-2 bg-[#eef3f9] border border-[#0f172a]/[0.08] p-0.5 rounded-lg"
+                    className="relative flex-1 sm:flex-initial grid grid-cols-2 bg-[#eef3f9] border border-[#0f172a]/[0.08] p-0.5 rounded-lg"
                   >
                     <span
                       aria-hidden="true"
@@ -806,7 +813,7 @@ export default function ReviewClient({
                       role="tab"
                       aria-selected={editorTab === 'edit'}
                       onClick={() => setEditorTab('edit')}
-                      className={`relative z-10 px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 ${
+                      className={`relative z-10 px-3 py-1.5 sm:py-1 min-h-[36px] sm:min-h-0 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 ${
                         editorTab === 'edit'
                           ? 'text-[#124e82]'
                           : 'text-[#475569] hover:text-[#0f172a]'
@@ -820,7 +827,7 @@ export default function ReviewClient({
                       role="tab"
                       aria-selected={editorTab === 'preview'}
                       onClick={() => setEditorTab('preview')}
-                      className={`relative z-10 px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 ${
+                      className={`relative z-10 px-3 py-1.5 sm:py-1 min-h-[36px] sm:min-h-0 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors duration-150 ${
                         editorTab === 'preview'
                           ? 'text-[#124e82]'
                           : 'text-[#475569] hover:text-[#0f172a]'
@@ -834,8 +841,9 @@ export default function ReviewClient({
                   <button
                     type="button"
                     onClick={handleRestoreOriginal}
-                    className="btn-secondary inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg"
+                    className="btn-secondary inline-flex items-center justify-center gap-1 text-xs font-medium px-3 sm:px-2.5 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-lg shrink-0"
                     title="Restaurar a minuta original gerada pela IA"
+                    aria-label="Restaurar minuta original"
                   >
                     <RotateCcw className="w-3.5 h-3.5 text-[#64748b]" />
                     <span className="hidden sm:inline">Restaurar</span>
@@ -843,7 +851,7 @@ export default function ReviewClient({
                 </div>
               </div>
 
-              <div className="p-5 space-y-4">
+              <div className="p-4 sm:p-5 space-y-4">
                 {/* Resumo de CID e Nexo */}
                 <div className="bg-[#f4f8ff] border border-[#dce7f7] border-l-[3px] border-l-[#1b72b8] rounded-xl p-4 space-y-2.5 text-xs">
                   <div>
@@ -871,10 +879,10 @@ export default function ReviewClient({
                     onChange={(e) => setContent(e.target.value)}
                     aria-label="Texto da minuta técnica pericial"
                     placeholder="Conteúdo pericial do laudo..."
-                    className="w-full min-h-[540px] bg-white border border-[#cbd5e1] rounded-xl p-5 text-[14.5px] text-[#0f172a] leading-[1.7] focus:outline-none focus:border-[#1b72b8] focus:ring-3 focus:ring-[#1b72b8]/12 resize-y font-sans"
+                    className="w-full min-h-[360px] sm:min-h-[540px] bg-white border border-[#cbd5e1] rounded-xl p-4 sm:p-5 text-[15px] sm:text-[14.5px] text-[#0f172a] leading-[1.7] focus:outline-none focus:border-[#1b72b8] focus:ring-3 focus:ring-[#1b72b8]/12 resize-y font-sans"
                   />
                 ) : (
-                  <div className="min-h-[540px] max-h-[680px] overflow-y-auto bg-white border border-[#dce4ee] rounded-xl p-6 sm:p-8 shadow-inner">
+                  <div className="min-h-[360px] sm:min-h-[540px] max-h-[70dvh] sm:max-h-[680px] overflow-y-auto overscroll-contain bg-white border border-[#dce4ee] rounded-xl p-4 sm:p-8 shadow-inner">
                     <FormattedReportPreview markdown={content} />
                   </div>
                 )}
@@ -917,10 +925,10 @@ export default function ReviewClient({
               </div>
 
               {/* Rodapé de ações */}
-              <div className="px-5 py-4 border-t border-[#e2e8f0] bg-[#f8fafc] flex flex-wrap gap-3 justify-end items-center">
+              <div className="px-4 sm:px-5 py-4 border-t border-[#e2e8f0] bg-[#f8fafc] flex flex-col-reverse sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3 justify-end items-stretch sm:items-center">
                 <Link
                   href="/doctor/dashboard"
-                  className="btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold"
+                  className="btn-secondary w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold"
                 >
                   Voltar sem salvar
                 </Link>
@@ -928,7 +936,7 @@ export default function ReviewClient({
                   type="button"
                   onClick={handleOpenSignModal}
                   disabled={loading || reprocessing}
-                  className="btn-verified px-6 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2 disabled:opacity-50"
+                  className="btn-verified w-full sm:w-auto px-6 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <FileSignature className="w-4 h-4" />
                   <span>
@@ -946,18 +954,18 @@ export default function ReviewClient({
       {/* ═════════ MODAL DE ASSINATURA DIGITAL A1 ═════════ */}
       {showSignModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#0f172a]/50 backdrop-blur-[2px] flex items-center justify-center p-4 modal-backdrop"
+          className="fixed inset-0 z-50 bg-[#071a2f]/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 overscroll-contain modal-backdrop"
           onClick={() => !loading && setShowSignModal(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="sign-modal-title"
-            className="bg-white border border-[#0f172a]/10 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden modal-panel overscroll-contain"
+            className="bg-white border-t sm:border border-[#0f172a]/10 rounded-t-2xl sm:rounded-2xl w-full max-w-md max-h-[92vh] supports-[height:100dvh]:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden modal-sheet-mobile overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="h-1.5 eco-stripe-bar w-full" />
-            <div className="px-5 py-4 border-b border-[#e2e8f0] flex items-center justify-between gap-3">
+            <div className="h-1.5 eco-stripe-bar w-full shrink-0" />
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#e2e8f0] flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-[#ebf3fc] border border-[#c7ddf7] text-[#1b72b8] flex items-center justify-center">
                   <FileKey2 className="w-4 h-4" />
@@ -979,13 +987,13 @@ export default function ReviewClient({
                 disabled={loading}
                 onClick={() => setShowSignModal(false)}
                 aria-label="Fechar modal"
-                className="w-8 h-8 rounded-lg text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a] flex items-center justify-center"
+                className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-[#64748b] hover:bg-[#f1f5f9] hover:text-[#0f172a] flex items-center justify-center shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-5 space-y-4 overflow-y-auto overscroll-contain">
               {signError && (
                 <div
                   role="alert"
@@ -1041,13 +1049,13 @@ export default function ReviewClient({
                           }
                         }}
                         placeholder="Digite a senha do arquivo .pfx / .p12"
-                        className="input-field pr-11"
+                        className="input-field pr-12"
                       />
                       <button
                         type="button"
                         onClick={() => setShowCertPassword((v) => !v)}
                         aria-label={showCertPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-md text-[#64748b] hover:text-[#0f172a] flex items-center justify-center"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg text-[#64748b] hover:text-[#0f172a] flex items-center justify-center"
                       >
                         {showCertPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -1062,12 +1070,12 @@ export default function ReviewClient({
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#e2e8f0]">
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 pt-3 border-t border-[#e2e8f0]">
                     <button
                       type="button"
                       disabled={loading}
                       onClick={() => setShowSignModal(false)}
-                      className="btn-secondary px-4 py-2 rounded-lg text-xs font-semibold"
+                      className="btn-secondary w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-xl sm:rounded-lg text-xs font-semibold"
                     >
                       Cancelar
                     </button>
@@ -1075,7 +1083,7 @@ export default function ReviewClient({
                       type="button"
                       disabled={loading || !certPassword.trim()}
                       onClick={() => handleConfirmSign(false)}
-                      className="btn-verified px-5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 disabled:opacity-50"
+                      className="btn-verified w-full sm:w-auto px-5 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-xl sm:rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {loading ? (
                         <>
@@ -1112,7 +1120,7 @@ export default function ReviewClient({
                   <div className="flex flex-col gap-2 pt-1">
                     <Link
                       href="/doctor/settings"
-                      className="btn-primary w-full inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-xl"
+                      className="btn-primary w-full inline-flex items-center justify-center gap-2 text-xs font-semibold px-4 py-2.5 min-h-[44px] rounded-xl"
                     >
                       <FileKey2 className="w-4 h-4" />
                       <span>Cadastrar certificado A1</span>
@@ -1122,7 +1130,7 @@ export default function ReviewClient({
                       type="button"
                       disabled={loading}
                       onClick={() => handleConfirmSign(true)}
-                      className="btn-secondary w-full inline-flex items-center justify-center text-xs font-semibold px-4 py-2.5 rounded-xl disabled:opacity-50"
+                      className="btn-secondary w-full inline-flex items-center justify-center text-xs font-semibold px-4 py-2.5 min-h-[44px] rounded-xl disabled:opacity-50"
                     >
                       {loading
                         ? 'Homologando...'
@@ -1139,60 +1147,66 @@ export default function ReviewClient({
       {/* ═════════ MODAL DE VISUALIZAÇÃO DE ANEXO ═════════ */}
       {previewDoc && previewDoc.url && (
         <div
-          className="fixed inset-0 z-50 bg-[#0f172a]/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6 modal-backdrop"
+          className="fixed inset-0 z-50 bg-[#071a2f]/65 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-6 overscroll-contain modal-backdrop"
           onClick={() => setPreviewDoc(null)}
         >
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-white border border-[#0f172a]/10 rounded-2xl w-full max-w-5xl max-h-[92vh] supports-[height:100dvh]:max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden modal-panel overscroll-contain"
+            className="bg-white border border-[#0f172a]/10 rounded-2xl w-full max-w-5xl max-h-[94vh] supports-[height:100dvh]:max-h-[94dvh] flex flex-col shadow-2xl overflow-hidden modal-panel overscroll-contain"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 border-b border-[#e2e8f0] bg-[#f8fafc] flex items-center justify-between gap-3">
+            <div className="px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-[#e2e8f0] bg-[#f8fafc] flex items-center justify-between gap-2 sm:gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 {isImageUrl(previewDoc.url) ? (
                   <FileImage className="w-4 h-4 text-[#1b72b8] shrink-0" />
                 ) : (
                   <FileText className="w-4 h-4 text-[#1b72b8] shrink-0" />
                 )}
-                <span className="text-sm font-bold text-[#0f172a] truncate">
+                <span className="text-xs sm:text-sm font-bold text-[#0f172a] truncate">
                   {getFileName(previewDoc.url)}
                 </span>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <a
                   href={previewDoc.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-secondary text-xs font-semibold inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg"
+                  aria-label="Abrir documento em nova aba"
+                  className="btn-secondary text-xs font-semibold inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 rounded-lg"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#1b72b8]" />
-                  <span>Nova aba</span>
+                  <span className="hidden sm:inline">Nova aba</span>
                 </a>
                 <button
                   type="button"
                   onClick={() => setPreviewDoc(null)}
                   aria-label="Fechar visualização"
-                  className="w-8 h-8 rounded-lg text-[#475569] hover:bg-[#e2e8f0] hover:text-[#0f172a] flex items-center justify-center"
+                  className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg text-[#475569] hover:bg-[#e2e8f0] hover:text-[#0f172a] flex items-center justify-center"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            <div className="p-4 overflow-auto flex-1 flex items-center justify-center bg-[#f1f5f9] min-h-[480px]">
+            <div className="p-2 sm:p-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] sm:pb-4 overflow-auto overscroll-contain flex-1 flex flex-col items-center justify-center gap-2 bg-[#f1f5f9] min-h-[320px] sm:min-h-[480px]">
               {isImageUrl(previewDoc.url) ? (
                 <img
                   src={previewDoc.url}
                   alt={getFileName(previewDoc.url)}
-                  className="max-w-full max-h-[78vh] object-contain rounded-lg border border-[#cbd5e1] bg-white shadow-md"
+                  className="max-w-full max-h-[76dvh] sm:max-h-[78vh] object-contain rounded-lg border border-[#cbd5e1] bg-white shadow-md"
                 />
               ) : isPdfUrl(previewDoc.url) ? (
-                <iframe
-                  src={previewDoc.url}
-                  className="w-full h-[78vh] border border-[#cbd5e1] rounded-lg bg-white"
-                  title="Visualizador de PDF"
-                />
+                <>
+                  <p className="md:hidden text-[11px] text-[#475569] text-center px-2">
+                    No celular, toque no ícone de abrir em nova aba para ler todas as páginas com zoom.
+                  </p>
+                  <iframe
+                    src={previewDoc.url}
+                    className="w-full h-[74dvh] sm:h-[78vh] border border-[#cbd5e1] rounded-lg bg-white"
+                    title="Visualizador de PDF"
+                  />
+                </>
               ) : (
                 <div className="text-center p-8 max-w-md bg-white rounded-xl border border-[#dce4ee]">
                   <FileText className="w-12 h-12 text-[#64748b] mx-auto mb-3" />

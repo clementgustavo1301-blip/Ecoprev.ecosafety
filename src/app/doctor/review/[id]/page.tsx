@@ -70,12 +70,12 @@ export default async function ReviewPage({
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#eef3f9] px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
-      <div className="max-w-[1600px] mx-auto space-y-5">
+    <div className="flex-1 w-full bg-[#eef3f9] px-3 sm:px-6 pt-4 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] lg:px-8 lg:py-6">
+      <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-5">
         <div>
           <Link
             href="/doctor/dashboard"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#425466] hover:text-[#0f4c81] transition-colors"
+            className="inline-flex items-center gap-2 py-1 min-h-[36px] text-sm font-semibold text-[#425466] hover:text-[#0f4c81] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar para a fila pericial</span>
@@ -95,7 +95,7 @@ export default async function ReviewPage({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <h1
-                    className="text-lg sm:text-xl font-extrabold text-white tracking-[-0.02em] truncate"
+                    className="text-base sm:text-xl font-extrabold text-white tracking-[-0.02em] [overflow-wrap:anywhere] sm:truncate"
                     title={caseData.patientName}
                   >
                     {caseData.patientName}
@@ -105,7 +105,7 @@ export default async function ReviewPage({
                   </span>
                 </div>
                 <div className="text-xs sm:text-[13px] text-[#cfe4fa] flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-white min-w-0">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white min-w-0 max-w-full">
                     <Building2 className="w-3.5 h-3.5 text-[#7dd3fc] shrink-0" />
                     <span className="truncate">
                       {caseData.partner.tradeName ||
@@ -126,7 +126,7 @@ export default async function ReviewPage({
               </div>
             </div>
 
-            <div className="bg-white/10 border border-white/20 backdrop-blur-xs px-4 py-2.5 rounded-xl flex items-center gap-3 shrink-0 self-start lg:self-auto">
+            <div className="w-full sm:w-auto bg-white/10 border border-white/20 backdrop-blur-xs px-4 py-2.5 rounded-xl flex items-center gap-3 shrink-0 self-stretch sm:self-start lg:self-auto">
               <div className="w-8 h-8 rounded-lg bg-[#059669]/30 border border-[#6ee7b7]/40 text-[#6ee7b7] flex items-center justify-center shrink-0">
                 <UserCheck className="w-4 h-4" />
               </div>

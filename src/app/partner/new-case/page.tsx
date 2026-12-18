@@ -115,31 +115,31 @@ export default function NewCase() {
 
   if (verifying) {
     return (
-      <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-        <div className="max-w-5xl mx-auto space-y-6" aria-busy="true" aria-label="Carregando formulário">
-          <div className="h-5 w-48 skeleton" />
+      <div className="flex-1 w-full bg-[#eef3f9] px-4 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-10 lg:py-8">
+        <div className="max-w-5xl mx-auto space-y-5 sm:space-y-6" aria-busy="true" aria-label="Carregando formulário">
+          <div className="h-5 w-48 max-w-full skeleton" />
           <div className="space-y-2">
-            <div className="h-8 w-72 skeleton" />
+            <div className="h-8 w-72 max-w-full skeleton" />
             <div className="h-4 w-96 max-w-full skeleton" />
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-8 surface-sheet rounded-2xl p-6 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+            <div className="lg:col-span-8 surface-sheet rounded-2xl p-4 sm:p-6 space-y-6">
               <div className="space-y-2">
-                <div className="h-4 w-48 skeleton" />
+                <div className="h-4 w-48 max-w-full skeleton" />
                 <div className="h-11 w-full skeleton rounded-xl" />
               </div>
               <div className="space-y-2">
-                <div className="h-4 w-64 skeleton" />
+                <div className="h-4 w-64 max-w-full skeleton" />
                 <div className="h-36 w-full skeleton rounded-xl" />
               </div>
               <div className="space-y-2">
-                <div className="h-4 w-56 skeleton" />
+                <div className="h-4 w-56 max-w-full skeleton" />
                 <div className="h-36 w-full skeleton rounded-xl" />
               </div>
             </div>
             <div className="lg:col-span-4 space-y-4">
-              <div className="surface-sheet rounded-2xl p-5 space-y-4">
-                <div className="h-4 w-44 skeleton" />
+              <div className="surface-sheet rounded-2xl p-4 sm:p-5 space-y-4">
+                <div className="h-4 w-44 max-w-full skeleton" />
                 <div className="h-14 w-full skeleton" />
                 <div className="h-14 w-full skeleton" />
                 <div className="h-14 w-full skeleton" />
@@ -152,32 +152,32 @@ export default function NewCase() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#eef3f9] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className="flex-1 w-full bg-[#eef3f9] px-4 pt-5 pb-[max(1.75rem,env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-10 lg:py-8">
+      <div className="max-w-5xl mx-auto space-y-5 sm:space-y-6">
         <div>
           <Link
             href="/partner/dashboard"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#425466] hover:text-[#0f4c81] transition-colors"
+            className="inline-flex items-center gap-2 py-1 min-h-[36px] text-sm font-semibold text-[#425466] hover:text-[#0f4c81] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar para meus atendimentos</span>
           </Link>
         </div>
 
-        <header className="surface-dark-hero rounded-2xl p-6 text-white relative overflow-hidden">
+        <header className="surface-dark-hero rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-dot-grid-dark opacity-40"
           />
-          <div className="relative z-10 flex items-start gap-4">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#1b72b8] ring-1 ring-white/25 text-white shadow-[0_6px_16px_-4px_rgba(56,189,248,0.45)] flex items-center justify-center shrink-0">
+          <div className="relative z-10 flex items-start gap-3 sm:gap-4">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#1b72b8] ring-1 ring-white/25 text-white shadow-[0_6px_16px_-4px_rgba(56,189,248,0.45)] flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div className="space-y-1 min-w-0">
               <span className="block text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#7dd3fc]">
                 Abertura de protocolo
               </span>
-              <h1 className="text-2xl sm:text-[28px] font-extrabold text-white tracking-[-0.02em]">
+              <h1 className="text-xl sm:text-[28px] font-extrabold text-white tracking-[-0.02em]">
                 Novo atendimento pericial
               </h1>
               <p className="text-sm text-[#cfe4fa]">
@@ -205,7 +205,7 @@ export default function NewCase() {
             className="lg:col-span-8 surface-sheet rounded-2xl overflow-hidden"
           >
             <div className="h-1 eco-stripe-bar w-full" />
-            <div className="p-6 space-y-6">
+            <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
               <div>
                 <label
                   htmlFor="patient-name"
@@ -227,7 +227,7 @@ export default function NewCase() {
 
               {/* Upload múltiplo com drag-and-drop e remoção individual */}
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-[13px] font-semibold text-[#1e293b] flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5 text-[#1b72b8]" />
                     <span>Documentação médica (laudos, receitas, exames)</span>
@@ -250,7 +250,7 @@ export default function NewCase() {
                     setIsDragging(false);
                     addFiles(e.dataTransfer.files);
                   }}
-                  className={`relative rounded-xl border-2 border-dashed px-5 py-8 text-center transition-[transform,border-color,background-color] duration-150 ease-[var(--ease-out)] ${
+                  className={`relative rounded-xl border-2 border-dashed px-4 sm:px-5 py-6 sm:py-8 text-center transition-[transform,border-color,background-color] duration-150 ease-[var(--ease-out)] ${
                     isDragging
                       ? 'border-[#1b72b8] bg-[#ebf3fc] scale-[0.99]'
                       : 'border-[#cbd5e1] bg-[#f8fafc] hover:border-[#6ca1ff]'
@@ -271,7 +271,7 @@ export default function NewCase() {
                     <Upload className="w-5 h-5" />
                   </div>
                   <p className="text-sm font-semibold text-[#0f172a]">
-                    Clique para selecionar ou arraste os arquivos aqui
+                    Toque para selecionar ou arraste os arquivos aqui
                   </p>
                   <p className="text-xs text-[#64748b] mt-1">
                     Aceita PDF multipágina, JPG, PNG e WebP. Você pode adicionar vários arquivos.
@@ -307,7 +307,7 @@ export default function NewCase() {
                             type="button"
                             onClick={() => removeFile(i)}
                             aria-label={`Remover ${f.name}`}
-                            className="w-7 h-7 rounded-md text-[#64748b] hover:bg-[#fef2f2] hover:text-[#dc2626] active:scale-[0.94] flex items-center justify-center shrink-0 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)]"
+                            className="w-9 h-9 sm:w-7 sm:h-7 rounded-lg sm:rounded-md text-[#64748b] hover:bg-[#fef2f2] hover:text-[#dc2626] active:scale-[0.94] flex items-center justify-center shrink-0 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out)]"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -337,17 +337,17 @@ export default function NewCase() {
                 />
               </div>
 
-              <div className="flex flex-wrap gap-3 justify-end pt-4 border-t border-[#e2e8f0]">
+              <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3 justify-end pt-4 border-t border-[#e2e8f0]">
                 <Link
                   href="/partner/dashboard"
-                  className="btn-secondary px-5 py-2.5 rounded-xl text-sm font-semibold"
+                  className="btn-secondary w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold"
                 >
                   Cancelar
                 </Link>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-primary btn-label-stack px-6 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-55"
+                  className="btn-primary btn-label-stack w-full sm:w-auto px-6 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold disabled:opacity-55"
                 >
                   <span
                     className={`inline-flex items-center gap-2 ${

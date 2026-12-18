@@ -79,23 +79,25 @@ export default async function VerifySignaturePage({
     .trim();
 
   return (
-    <div className="min-h-screen bg-[#f3f6fa] text-[#0f172a] flex flex-col">
-      <div className="h-1.5 eco-stripe-bar w-full" />
+    <div className="flex-1 min-h-screen supports-[min-height:100dvh]:min-h-dvh bg-[#f3f6fa] text-[#0f172a] flex flex-col">
+      <div className="bg-white pt-[env(safe-area-inset-top,0px)] shrink-0">
+        <div className="h-1.5 eco-stripe-bar w-full" />
+      </div>
 
-      <div className="flex-1 flex items-center justify-center px-4 py-10 sm:py-14">
+      <div className="flex-1 flex items-center justify-center px-3 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] sm:px-4 sm:py-14">
         <article className="w-full max-w-xl surface-elevated rounded-2xl overflow-hidden">
           {/* Cabeçalho institucional somente leitura (sem links ou menu) */}
-          <div className="bg-white border-b border-[#dce4ee] px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
+          <div className="bg-white border-b border-[#dce4ee] px-4 py-4 sm:px-6 sm:py-5 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
               <img
                 src="/letterhead/ecoclinic-logo.png"
                 alt="Ecoclinic Medicina do Trabalho"
                 width={296}
                 height={152}
-                className="h-8 w-auto object-contain"
+                className="h-7 sm:h-8 w-auto object-contain shrink-0"
               />
-              <span className="h-6 w-px bg-[#dce4ee]" />
-              <div>
+              <span className="h-6 w-px bg-[#dce4ee] shrink-0" />
+              <div className="min-w-0">
                 <p className="text-[11px] font-semibold text-[#1b72b8] leading-tight">
                   EcoPrev
                 </p>
@@ -106,15 +108,15 @@ export default async function VerifySignaturePage({
             </div>
 
             {isWellFormed && (
-              <span className="font-mono text-xs font-semibold px-3 py-1 rounded-lg bg-[#ebf3fc] border border-[#c7ddf7] text-[#124e82]">
+              <span className="font-mono text-xs font-semibold px-3 py-1 rounded-lg bg-[#ebf3fc] border border-[#c7ddf7] text-[#124e82] tabular-nums">
                 {cleanCode}
               </span>
             )}
           </div>
 
-          <div className="p-6 space-y-4">
+          <div className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
             {!isValid || !report ? (
-              <div className="bg-[#fef2f2] border border-[#fecaca] rounded-xl p-7 text-center">
+              <div className="bg-[#fef2f2] border border-[#fecaca] rounded-xl p-5 sm:p-7 text-center">
                 <div className="w-11 h-11 rounded-xl bg-white border border-[#fecaca] text-[#dc2626] flex items-center justify-center mx-auto mb-3">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
@@ -158,7 +160,7 @@ export default async function VerifySignaturePage({
                       <Award className="w-3.5 h-3.5 text-[#1b72b8]" />
                       Médico signatário
                     </dt>
-                    <dd className="text-[13px] font-bold text-[#0f172a] mt-1">
+                    <dd className="text-[13px] font-bold text-[#0f172a] mt-1 [overflow-wrap:anywhere]">
                       {report.signedByDoctorName}
                     </dd>
                     {report.signedByDoctorCrm && (
@@ -195,7 +197,7 @@ export default async function VerifySignaturePage({
                     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div className="sm:col-span-2">
                         <dt className="text-[#64748b] text-[11px]">Titular (CN)</dt>
-                        <dd className="text-[#0f172a] font-bold text-[13px]">
+                        <dd className="text-[#0f172a] font-bold text-[13px] [overflow-wrap:anywhere]">
                           {cleanSubject}
                         </dd>
                       </div>
@@ -240,9 +242,9 @@ export default async function VerifySignaturePage({
                 )}
 
                 <div className="pt-2 border-t border-[#e2e8f0] space-y-1.5 text-[11px] text-[#64748b] leading-relaxed">
-                  <p className="inline-flex items-center gap-1.5 font-semibold text-[#0b8765]">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Registro íntegro — página exclusiva de consulta (somente leitura)
+                  <p className="inline-flex items-start gap-1.5 font-semibold text-[#0b8765]">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>Registro íntegro — página exclusiva de consulta (somente leitura)</span>
                   </p>
                   <p>
                     Por sigilo médico (CFM) e proteção de dados (LGPD), esta página não exibe
@@ -255,15 +257,15 @@ export default async function VerifySignaturePage({
             )}
           </div>
 
-          <div className="bg-[#f8fafc] border-t border-[#dce4ee] px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#475569]">
+          <div className="bg-[#f8fafc] border-t border-[#dce4ee] px-4 py-3 sm:px-6 flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-center justify-between gap-1.5 sm:gap-2 text-[10.5px] text-[#475569]">
             <span className="inline-flex items-center gap-1">
-              <Phone className="w-3 h-3 text-[#1b72b8]" /> (84) 98624-1813
+              <Phone className="w-3 h-3 text-[#1b72b8] shrink-0" /> (84) 98624-1813
             </span>
-            <span className="inline-flex items-center gap-1">
-              <Mail className="w-3 h-3 text-[#1b72b8]" /> ecoclinic.atendimento@gmail.com
+            <span className="inline-flex items-center gap-1 [overflow-wrap:anywhere]">
+              <Mail className="w-3 h-3 text-[#1b72b8] shrink-0" /> ecoclinic.atendimento@gmail.com
             </span>
             <span className="inline-flex items-center gap-1 font-medium text-[#0f172a]">
-              <MapPin className="w-3 h-3 text-[#1b72b8]" /> Mossoró/RN
+              <MapPin className="w-3 h-3 text-[#1b72b8] shrink-0" /> Mossoró/RN
             </span>
           </div>
           <div className="h-1 w-full bg-[#6ca1ff]" />
