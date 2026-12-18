@@ -29,15 +29,9 @@ const COLOR_META_BORDER = rgb(220 / 255, 231 / 255, 247 / 255); // #DCE7F7
 const COLOR_TEXT_MAIN = rgb(15 / 255, 23 / 255, 42 / 255); // #0F172A
 const COLOR_TEXT_BODY = rgb(30 / 255, 41 / 255, 59 / 255); // #1E293B
 const COLOR_TEXT_MUTED = rgb(71 / 255, 85 / 255, 105 / 255); // #475569
-const COLOR_SEAL_BG = rgb(248 / 255, 251 / 255, 255 / 255); // #F8FBFF
-const COLOR_SEAL_PANEL = rgb(241 / 255, 246 / 255, 254 / 255); // #F1F6FE
-const COLOR_SEAL_HEADER = rgb(21 / 255, 94 / 255, 153 / 255); // #155E99
-const COLOR_SEAL_BORDER = rgb(198 / 255, 220 / 255, 245 / 255); // #C6DCF5
 const COLOR_SEAL_DIVIDER = rgb(224 / 255, 235 / 255, 248 / 255); // #E0EBF8
-const COLOR_SEAL_CHIP = rgb(230 / 255, 240 / 255, 255 / 255); // #E6F0FF
 const COLOR_EMERALD = rgb(16 / 255, 163 / 255, 127 / 255); // #10A37F
 const COLOR_WHITE = rgb(1, 1, 1);
-const COLOR_LIGHT_ICE = rgb(208 / 255, 228 / 255, 255 / 255); // #D0E4FF
 
 interface RawLetterheadPngs {
   logo: Buffer;
@@ -319,7 +313,6 @@ export async function generateAndSignReportPdf(
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const fontOblique = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
   const fontMono = await pdfDoc.embedFont(StandardFonts.Courier);
-  const fontMonoBold = await pdfDoc.embedFont(StandardFonts.CourierBold);
 
   const rawPngs = loadLetterheadPngs();
   const images = {
@@ -646,174 +639,69 @@ export async function generateAndSignReportPdf(
     });
   }
 
-  // ── 4. Bloco Executivo de Assinatura Digital A1 (Carimbo + Card ICP-Brasil + QR Code) ──
-  const cardHeight = 128;
-  const headerBandH = 23;
-  const signatureBlockHeight = 56 + cardHeight;
-  ensureSpace(signatureBlockHeight + 12);
-  y -= 16;
+  // ── 4. Carimbo Digital A1 Discreto (diretamente ACIMA do nome do médico) + QR Code ──
+  const stampW = 304;
+  const stampH = 54;
+  const signatureBlockHeight = stampH + 56;
+  ensureSpace(signatureBlockHeight + 10);
+  y -= 18;
 
-  // Linha elegante de assinatura do médico
-  const sigLineW = 200;
-  const sigLineX = MARGIN_LEFT + (CONTENT_WIDTH - sigLineW) / 2;
-  page.drawLine({
-    start: { x: sigLineX, y },
-    end: { x: sigLineX + sigLineW, y },
-    thickness: 0.9,
+  const stampX = MARGIN_LEFT + (CONTENT_WIDTH - stampW) / 2;
+  const stampTopY = y;
+  const stampBottomY = stampTopY - stampH;
+  const qrBoxW = 54;
+  const textAreaW = stampW - qrBoxW;
+  const dividerX = stampX + textAreaW;
+
+  // Moldura discreta (fundo branco puro, borda hairline e filete azul fino à esquerda)
+  page.drawRectangle({
+    x: stampX,
+    y: stampBottomY,
+    width: stampW,
+    height: stampH,
+    color: COLOR_WHITE,
+    borderColor: COLOR_META_BORDER,
+    borderWidth: 0.65,
+  });
+  page.drawRectangle({
+    x: stampX,
+    y: stampBottomY,
+    width: 2,
+    height: stampH,
     color: COLOR_ECO_BLUE,
   });
-  y -= 14;
-
-  const docNameClean = sanitizeWinAnsi(input.doctorName);
-  const docNameW = fontBold.widthOfTextAtSize(docNameClean, 10.8);
-  page.drawText(docNameClean, {
-    x: MARGIN_LEFT + (CONTENT_WIDTH - docNameW) / 2,
-    y,
-    size: 10.8,
-    font: fontBold,
-    color: COLOR_TEXT_MAIN,
-  });
-  y -= 12;
-
-  const cleanCrmLabel = /^crm\b/i.test(input.doctorCrm.trim())
-    ? input.doctorCrm.trim()
-    : `CRM: ${input.doctorCrm.trim()}`;
-  const crmLine = sanitizeWinAnsi(
-    `${cleanCrmLabel}${input.doctorSpecialty ? `  •  ${input.doctorSpecialty}` : ''}`
-  );
-  const crmW = fontBold.widthOfTextAtSize(crmLine, 8.6);
-  page.drawText(crmLine, {
-    x: MARGIN_LEFT + (CONTENT_WIDTH - crmW) / 2,
-    y,
-    size: 8.6,
-    font: fontBold,
-    color: COLOR_ECO_BLUE,
-  });
-  y -= 16;
-
-  // Card principal do Certificado Digital A1 (harmonizado com a paleta ECOCLINIC)
-  const cardTopY = y;
-  const cardBottomY = cardTopY - cardHeight;
-  const bodyHeight = cardHeight - headerBandH;
-  const qrPanelW = 98;
-  const leftPanelW = CONTENT_WIDTH - qrPanelW;
-  const qrPanelX = MARGIN_LEFT + leftPanelW;
-
-  // Fundo do card + painel direito do QR Code
-  page.drawRectangle({
-    x: MARGIN_LEFT,
-    y: cardBottomY,
-    width: CONTENT_WIDTH,
-    height: cardHeight,
-    color: COLOR_SEAL_BG,
-    borderColor: COLOR_SEAL_BORDER,
-    borderWidth: 0.9,
-  });
-
-  page.drawRectangle({
-    x: qrPanelX,
-    y: cardBottomY + 0.5,
-    width: qrPanelW - 0.5,
-    height: bodyHeight - 0.5,
-    color: COLOR_SEAL_PANEL,
-  });
-
-  // Divisor vertical entre metadados e QR Code
   page.drawLine({
-    start: { x: qrPanelX, y: cardBottomY },
-    end: { x: qrPanelX, y: cardTopY - headerBandH },
-    thickness: 0.8,
+    start: { x: dividerX, y: stampBottomY + 4 },
+    end: { x: dividerX, y: stampTopY - 4 },
+    thickness: 0.5,
     color: COLOR_SEAL_DIVIDER,
   });
 
-  // Faixa superior azul-marinho institucional
-  page.drawRectangle({
-    x: MARGIN_LEFT,
-    y: cardTopY - headerBandH,
-    width: CONTENT_WIDTH,
-    height: headerBandH,
-    color: COLOR_SEAL_HEADER,
-  });
-
-  // Filete lateral esquerdo azul ECOCLINIC
-  page.drawRectangle({
-    x: MARGIN_LEFT,
-    y: cardBottomY,
-    width: 3.5,
-    height: bodyHeight,
-    color: COLOR_ECO_BLUE,
-  });
-
-  // Emblema circular esmeralda com checkmark branco no cabeçalho
-  const badgeCx = MARGIN_LEFT + 14;
-  const badgeCy = cardTopY - headerBandH / 2;
+  // Mini selo de verificação (check esmeralda bem discreto)
+  const tx = stampX + 8;
+  const maxTextW = textAreaW - 14;
+  const chkCx = tx + 3;
+  const chkCy = stampTopY - 8.8;
   page.drawCircle({
-    x: badgeCx,
-    y: badgeCy,
-    size: 6.2,
+    x: chkCx,
+    y: chkCy,
+    size: 3.1,
     color: COLOR_EMERALD,
   });
   page.drawLine({
-    start: { x: badgeCx - 2.8, y: badgeCy - 0.2 },
-    end: { x: badgeCx - 0.7, y: badgeCy - 2.4 },
-    thickness: 1.4,
+    start: { x: chkCx - 1.4, y: chkCy - 0.1 },
+    end: { x: chkCx - 0.3, y: chkCy - 1.2 },
+    thickness: 0.9,
     color: COLOR_WHITE,
   });
   page.drawLine({
-    start: { x: badgeCx - 0.7, y: badgeCy - 2.4 },
-    end: { x: badgeCx + 3.2, y: badgeCy + 2.3 },
-    thickness: 1.4,
+    start: { x: chkCx - 0.3, y: chkCy - 1.2 },
+    end: { x: chkCx + 1.6, y: chkCy + 1.2 },
+    thickness: 0.9,
     color: COLOR_WHITE,
   });
 
-  // Título branco no cabeçalho
-  page.drawText('DOCUMENTO ASSINADO DIGITALMENTE', {
-    x: MARGIN_LEFT + 26,
-    y: badgeCy - 2.8,
-    size: 8.2,
-    font: fontBold,
-    color: COLOR_WHITE,
-  });
-
-  // Pill badge direito (ICP-BRASIL • A1) + padrão técnico
-  const pillText = input.certInfo.isIcpBrasil ? 'ICP-BRASIL  •  A1' : 'CERTIFICADO A1';
-  const pillTextW = fontBold.widthOfTextAtSize(pillText, 6.8);
-  const pillW = pillTextW + 14;
-  const pillH = 13;
-  const pillX = MARGIN_LEFT + CONTENT_WIDTH - pillW - 8;
-  const pillY = badgeCy - pillH / 2;
-
-  page.drawRectangle({
-    x: pillX,
-    y: pillY,
-    width: pillW,
-    height: pillH,
-    color: input.certInfo.isIcpBrasil ? COLOR_EMERALD : COLOR_BAR_DARK,
-  });
-  page.drawText(pillText, {
-    x: pillX + 7,
-    y: pillY + 4,
-    size: 6.8,
-    font: fontBold,
-    color: COLOR_WHITE,
-  });
-
-  const stdLabel = 'PAdES / PKCS#7';
-  const stdLabelW = fontRegular.widthOfTextAtSize(stdLabel, 6.8);
-  page.drawText(stdLabel, {
-    x: pillX - stdLabelW - 8,
-    y: badgeCy - 2.4,
-    size: 6.8,
-    font: fontRegular,
-    color: COLOR_LIGHT_ICE,
-  });
-
-  // ── Metadados Estruturados (Painel Esquerdo) ──
-  const leftPadX = MARGIN_LEFT + 12;
-  const leftInnerW = leftPanelW - 22;
-  const col2X = leftPadX + Math.floor(leftInnerW * 0.56);
-
-  // Limpa sufixo ":CPF" do CN para não duplicar o CPF na exibição
+  // Dados essenciais do certificado (limpos e discretos)
   const cleanHolderName = sanitizeWinAnsi(
     input.certInfo.subjectCn.replace(/:\d{11,14}$/, '').trim()
   );
@@ -828,165 +716,66 @@ export async function generateAndSignReportPdf(
     second: '2-digit',
   });
 
-  // Linha 1: Titular + CPF
-  let cy = cardTopY - headerBandH - 12;
-  page.drawText('TITULAR DO CERTIFICADO DIGITAL', {
-    x: leftPadX,
-    y: cy,
-    size: 6,
+  const stampTitle = input.certInfo.isIcpBrasil
+    ? 'ASSINADO DIGITALMENTE  •  ICP-BRASIL (A1)'
+    : 'ASSINADO DIGITALMENTE  •  CERTIFICADO A1';
+  page.drawText(sanitizeWinAnsi(stampTitle), {
+    x: tx + 9,
+    y: stampTopY - 10.7,
+    size: 5.7,
     font: fontBold,
-    color: COLOR_TEXT_MUTED,
+    color: COLOR_ECO_DARK,
   });
-  cy -= 10.5;
 
-  const holderDisplay = wrapText(
-    cleanHolderName,
-    fontBold,
-    8.5,
-    formattedCpf ? leftInnerW - 96 : leftInnerW
-  )[0] || cleanHolderName;
-  page.drawText(holderDisplay, {
-    x: leftPadX,
-    y: cy,
-    size: 8.5,
+  const holderLine = wrapText(cleanHolderName, fontBold, 6.4, maxTextW)[0] || cleanHolderName;
+  page.drawText(holderLine, {
+    x: tx,
+    y: stampTopY - 19,
+    size: 6.4,
     font: fontBold,
     color: COLOR_TEXT_MAIN,
   });
 
-  if (formattedCpf) {
-    const cpfBadgeText = `CPF ${formattedCpf}`;
-    const holderW = fontBold.widthOfTextAtSize(holderDisplay, 8.5);
-    const cpfX = Math.min(leftPadX + holderW + 8, leftPadX + leftInnerW - 86);
-    page.drawText(cpfBadgeText, {
-      x: cpfX,
-      y: cy + 0.3,
-      size: 7.6,
-      font: fontBold,
-      color: COLOR_ECO_BLUE,
-    });
-  }
-
-  // Divisor horizontal sutil 1
-  cy -= 6;
-  page.drawLine({
-    start: { x: leftPadX, y: cy },
-    end: { x: qrPanelX - 10, y: cy },
-    thickness: 0.6,
-    color: COLOR_SEAL_DIVIDER,
-  });
-
-  // Linha 2: Emissor (AC) | Data e Hora
-  cy -= 9.5;
-  page.drawText('AUTORIDADE CERTIFICADORA (EMISSOR)', {
-    x: leftPadX,
-    y: cy,
-    size: 6,
-    font: fontBold,
+  const issuerRaw = formattedCpf
+    ? `CPF ${formattedCpf}  •  Emissor: ${input.certInfo.issuerCn}`
+    : `Emissor: ${input.certInfo.issuerCn}`;
+  const issuerLine = wrapText(issuerRaw, fontRegular, 5.2, maxTextW)[0] || '';
+  page.drawText(issuerLine, {
+    x: tx,
+    y: stampTopY - 26.5,
+    size: 5.2,
+    font: fontRegular,
     color: COLOR_TEXT_MUTED,
   });
-  page.drawText('DATA E HORA (HORÁRIO DE BRASÍLIA)', {
-    x: col2X,
-    y: cy,
-    size: 6,
-    font: fontBold,
+
+  const dateSerialRaw = `${formattedDateBr.replace(',', '')} (BRT)  •  Série: ${input.certInfo.serialNumber.slice(0, 26)}`;
+  const dateSerialLine = wrapText(dateSerialRaw, fontRegular, 5.1, maxTextW)[0] || '';
+  page.drawText(dateSerialLine, {
+    x: tx,
+    y: stampTopY - 33.8,
+    size: 5.1,
+    font: fontRegular,
     color: COLOR_TEXT_MUTED,
   });
-  cy -= 9.5;
 
-  const issuerDisplay = wrapText(input.certInfo.issuerCn, fontBold, 7.8, col2X - leftPadX - 8)[0] || '';
-  page.drawText(issuerDisplay, {
-    x: leftPadX,
-    y: cy,
-    size: 7.8,
-    font: fontBold,
-    color: COLOR_TEXT_BODY,
-  });
-  page.drawText(sanitizeWinAnsi(formattedDateBr.replace(',', ' às')), {
-    x: col2X,
-    y: cy,
-    size: 7.8,
-    font: fontBold,
-    color: COLOR_TEXT_BODY,
-  });
-
-  // Linha 3: Número de Série | Código de Verificação (Chip azul)
-  cy -= 12.5;
-  page.drawText('NÚMERO DE SÉRIE DO CERTIFICADO', {
-    x: leftPadX,
-    y: cy,
-    size: 6,
-    font: fontBold,
+  const codeLegalRaw = `Cód.: ${input.signatureCode}  •  PAdES  •  MP 2.200-2/2001`;
+  page.drawText(sanitizeWinAnsi(codeLegalRaw), {
+    x: tx,
+    y: stampTopY - 41,
+    size: 5.0,
+    font: fontRegular,
     color: COLOR_TEXT_MUTED,
   });
-  page.drawText('CÓDIGO DE VERIFICAÇÃO', {
-    x: col2X,
-    y: cy,
-    size: 6,
-    font: fontBold,
-    color: COLOR_TEXT_MUTED,
-  });
-  cy -= 10;
 
-  page.drawText(sanitizeWinAnsi(input.certInfo.serialNumber.slice(0, 32)), {
-    x: leftPadX,
-    y: cy,
-    size: 7.3,
-    font: fontMono,
-    color: COLOR_TEXT_BODY,
-  });
-
-  const codeText = sanitizeWinAnsi(input.signatureCode);
-  const codeW = fontMonoBold.widthOfTextAtSize(codeText, 7.6);
-  page.drawRectangle({
-    x: col2X - 2,
-    y: cy - 3,
-    width: codeW + 10,
-    height: 12.5,
-    color: COLOR_SEAL_CHIP,
-    borderColor: COLOR_SEAL_BORDER,
-    borderWidth: 0.6,
-  });
-  page.drawText(codeText, {
-    x: col2X + 3,
-    y: cy + 0.4,
-    size: 7.6,
-    font: fontMonoBold,
-    color: COLOR_ECO_BLUE,
-  });
-
-  // Divisor horizontal sutil 2
-  cy -= 7.5;
-  page.drawLine({
-    start: { x: leftPadX, y: cy },
-    end: { x: qrPanelX - 10, y: cy },
-    thickness: 0.6,
-    color: COLOR_SEAL_DIVIDER,
-  });
-
-  // Linha 4: Impressão Digital SHA-256 + Base Legal
-  cy -= 8.5;
   page.drawText(sanitizeWinAnsi(`SHA-256: ${input.certInfo.thumbprintSha256}`), {
-    x: leftPadX,
-    y: cy,
-    size: 5.8,
+    x: tx,
+    y: stampTopY - 48,
+    size: 4.15,
     font: fontMono,
     color: COLOR_TEXT_MUTED,
   });
-  cy -= 8.5;
-  page.drawText(
-    sanitizeWinAnsi(
-      'Validade jurídica conforme MP nº 2.200-2/2001 e Lei nº 14.063/2020 • Verifique em validar.iti.gov.br'
-    ),
-    {
-      x: leftPadX,
-      y: cy,
-      size: 6.1,
-      font: fontOblique,
-      color: COLOR_TEXT_MUTED,
-    }
-  );
 
-  // ── QR Code Real de Verificação (Painel Direito) ──
+  // QR Code compacto e nítido ao lado direito do carimbo
   const qrTargetUrl =
     input.verificationUrl || `https://validar.iti.gov.br/?codigo=${input.signatureCode}`;
   const qrPngBuffer = await QRCode.toBuffer(qrTargetUrl, {
@@ -1001,42 +790,48 @@ export async function generateAndSignReportPdf(
   });
   const qrImage = await pdfDoc.embedPng(qrPngBuffer);
 
-  const qrFrameSize = 68;
-  const qrFrameX = qrPanelX + (qrPanelW - qrFrameSize) / 2;
-  const qrFrameY = cardBottomY + 25;
-
-  page.drawRectangle({
-    x: qrFrameX,
-    y: qrFrameY,
-    width: qrFrameSize,
-    height: qrFrameSize,
-    color: COLOR_WHITE,
-    borderColor: COLOR_SEAL_BORDER,
-    borderWidth: 0.8,
-  });
+  const qrSize = 44;
   page.drawImage(qrImage, {
-    x: qrFrameX + 3,
-    y: qrFrameY + 3,
-    width: qrFrameSize - 6,
-    height: qrFrameSize - 6,
+    x: dividerX + (qrBoxW - qrSize) / 2,
+    y: stampBottomY + (stampH - qrSize) / 2,
+    width: qrSize,
+    height: qrSize,
   });
 
-  const qrTitle = 'VALIDAR LAUDO';
-  const qrTitleW = fontBold.widthOfTextAtSize(qrTitle, 6.2);
-  page.drawText(qrTitle, {
-    x: qrPanelX + (qrPanelW - qrTitleW) / 2,
-    y: cardBottomY + 14.5,
-    size: 6.2,
+  // Linha fina + Nome e CRM do médico logo ABAIXO do carimbo
+  y = stampBottomY - 6;
+  const sigLineW = 240;
+  const sigLineX = MARGIN_LEFT + (CONTENT_WIDTH - sigLineW) / 2;
+  page.drawLine({
+    start: { x: sigLineX, y },
+    end: { x: sigLineX + sigLineW, y },
+    thickness: 0.7,
+    color: COLOR_TEXT_MUTED,
+  });
+  y -= 13;
+
+  const docNameClean = sanitizeWinAnsi(input.doctorName);
+  const docNameW = fontBold.widthOfTextAtSize(docNameClean, 10);
+  page.drawText(docNameClean, {
+    x: MARGIN_LEFT + (CONTENT_WIDTH - docNameW) / 2,
+    y,
+    size: 10,
     font: fontBold,
-    color: COLOR_ECO_BLUE,
+    color: COLOR_TEXT_MAIN,
   });
+  y -= 11;
 
-  const qrSub = 'Escaneie com a câmera';
-  const qrSubW = fontRegular.widthOfTextAtSize(qrSub, 5.6);
-  page.drawText(qrSub, {
-    x: qrPanelX + (qrPanelW - qrSubW) / 2,
-    y: cardBottomY + 7,
-    size: 5.6,
+  const cleanCrmLabel = /^crm\b/i.test(input.doctorCrm.trim())
+    ? input.doctorCrm.trim()
+    : `CRM: ${input.doctorCrm.trim()}`;
+  const crmLine = sanitizeWinAnsi(
+    `${cleanCrmLabel}${input.doctorSpecialty ? `  •  ${input.doctorSpecialty}` : ''}`
+  );
+  const crmW = fontRegular.widthOfTextAtSize(crmLine, 8);
+  page.drawText(crmLine, {
+    x: MARGIN_LEFT + (CONTENT_WIDTH - crmW) / 2,
+    y,
+    size: 8,
     font: fontRegular,
     color: COLOR_TEXT_MUTED,
   });
@@ -1061,7 +856,7 @@ export async function generateAndSignReportPdf(
     reason: sanitizeWinAnsi(
       `Homologação de Laudo Pericial Ocupacional - Protocolo #${protocolCode} - Código ${input.signatureCode}`
     ),
-    contactInfo: sanitizeWinAnsi(`CRM ${input.doctorCrm} - ecoclinic.atendimento@gmail.com`),
+    contactInfo: sanitizeWinAnsi(`${cleanCrmLabel} - ecoclinic.atendimento@gmail.com`),
     name: sanitizeWinAnsi(input.certInfo.subjectCn || input.doctorName),
     location: sanitizeWinAnsi('Mossoró/RN - Brasil'),
     signatureLength: 16384,

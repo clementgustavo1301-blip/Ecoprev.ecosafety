@@ -2,34 +2,84 @@ import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Clock, CheckCircle2, Paperclip, Settings } from 'lucide-react';
-
+import {
+  Clock,
+  CheckCircle2,
+  Paperclip,
+  FileKey2,
+  FileText,
+  ShieldCheck,
+  Sparkles,
+  AlertTriangle,
+  ExternalLink,
+  Stethoscope,
+} from 'lucide-react';
 import { unstable_noStore as noStore } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
 
-interface PendingCaseItem {
-  id: string;
-  patientName: string;
-  updatedAt: Date;
-  status: string;
-  partner?: { name: string | null } | null;
-  documents?: { id: string; url: string; type: string }[];
+function formatCrm(crm?: string | null) {
+  if (!crm) return 'Médico Perito';
+  const clean = crm.trim();
+  return /^crm\b/i.test(clean) ? clean : `CRM ${clean}`;
 }
 
-interface CompletedCaseItem {
-  id: string;
-  patientName: string;
-  partner?: { name: string | null } | null;
-  report?: { signedAt: Date | null } | null;
+function getProgress(status: string) {
+  if (status === 'PENDING_DOCS') {
+    return {
+      pct: 25,
+      label: 'Docs pendentes',
+      bar: 'bg-[#94a3b8]',
+      pill: 'bg-[#f1f5f9] text-[#475569] border-[#cbd5e1]',
+    };
+  }
+  if (status === 'PROCESSING_AI') {
+    return {
+      pct: 50,
+      label: 'Em triagem IA',
+      bar: 'bg-[#6ca1ff]',
+      pill: 'bg-[#ebf3fc] text-[#124e82] border-[#c7ddf7]',
+    };
+  }
+  if (status === 'PENDING_REVIEW') {
+    return {
+      pct: 75,
+      label: 'Pronto para revisão',
+      bar: 'bg-[#d97706]',
+      pill: 'bg-[#fffbeb] text-[#b45309] border-[#fde68a]',
+    };
+  }
+  return {
+    pct: 100,
+    label: 'Homologado',
+    bar: 'bg-[#0b8765]',
+    pill: 'bg-[#ecfdf5] text-[#065f46] border-[#a7f3d0]',
+  };
 }
 
-const getProgress = (status: string) => {
-  if (status === 'PENDING_DOCS') return { pct: 25, label: 'Docs Pendentes', color: 'bg-[#737373]' };
-  if (status === 'PROCESSING_AI') return { pct: 50, label: 'Triagem IA', color: 'bg-[#3b82f6]' };
-  if (status === 'PENDING_REVIEW') return { pct: 75, label: 'Revisão Médica', color: 'bg-[#eab308]' };
-  return { pct: 100, label: 'Homologado', color: 'bg-[#10a37f]' };
-};
+function getSignatureBadge(signatureType?: string | null) {
+  if (signatureType === 'A1_ICP_BRASIL') {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#ecfdf5] text-[#065f46] border border-[#a7f3d0]">
+        <ShieldCheck className="w-3 h-3 text-[#0b8765]" />
+        ICP-Brasil A1
+      </span>
+    );
+  }
+  if (signatureType === 'A1_SELF_SIGNED') {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#ebf3fc] text-[#124e82] border border-[#c7ddf7]">
+        <FileKey2 className="w-3 h-3 text-[#1b72b8]" />
+        Certificado A1
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#f1f5f9] text-[#475569] border border-[#dce4ee]">
+      Eletrônica
+    </span>
+  );
+}
 
 export default async function DoctorDashboard() {
   noStore();
@@ -39,222 +89,416 @@ export default async function DoctorDashboard() {
     redirect('/login?role=DOCTOR');
   }
 
-  if (user.mustChangePassword || !user.crm || user.crm.toUpperCase() === 'CRM/SP A DEFINIR') {
+  if (
+    user.mustChangePassword ||
+    !user.crm ||
+    user.crm.toUpperCase() === 'CRM/SP A DEFINIR'
+  ) {
     redirect('/?role=DOCTOR&onboarding=true');
   }
 
-  const doctor = user;
-  
-  const rawPendingCases = await prisma.case.findMany({
-    where: { status: { in: ['PENDING_REVIEW', 'PROCESSING_AI'] } },
-    include: { partner: true, documents: true },
-    orderBy: { updatedAt: 'asc' }
-  });
+  const [pendingCases, completedCases, totalCompletedCount, certificate] =
+    await Promise.all([
+      prisma.case.findMany({
+        where: { status: { in: ['PENDING_REVIEW', 'PROCESSING_AI'] } },
+        include: { partner: true, documents: { select: { id: true } } },
+        orderBy: { updatedAt: 'asc' },
+      }),
+      prisma.case.findMany({
+        where: { status: 'COMPLETED' },
+        include: {
+          partner: true,
+          report: {
+            select: {
+              signedAt: true,
+              signatureType: true,
+              signatureCode: true,
+              signedByDoctorName: true,
+            },
+          },
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 15,
+      }),
+      prisma.case.count({ where: { status: 'COMPLETED' } }),
+      prisma.doctorCertificate.findUnique({
+        where: { userId: user.id },
+        select: {
+          isActive: true,
+          isIcpBrasil: true,
+          validTo: true,
+          issuerCn: true,
+        },
+      }),
+    ]);
 
-  const pendingCases: PendingCaseItem[] = rawPendingCases;
-  
-  const casesReadyToReview = pendingCases.filter(c => c.status === 'PENDING_REVIEW').length;
+  const casesReadyToReview = pendingCases.filter(
+    (c) => c.status === 'PENDING_REVIEW'
+  ).length;
+  const casesProcessing = pendingCases.filter(
+    (c) => c.status === 'PROCESSING_AI'
+  ).length;
 
-  const rawCompletedCases = await prisma.case.findMany({
-    where: { status: 'COMPLETED' },
-    include: { partner: true, report: true },
-    orderBy: { updatedAt: 'desc' },
-    take: 5
-  });
-
-  const completedCases: CompletedCaseItem[] = rawCompletedCases;
+  const certValid = Boolean(
+    certificate && certificate.isActive && new Date() <= certificate.validTo
+  );
+  const certExpired = Boolean(certificate && new Date() > certificate.validTo);
 
   return (
-    <div className="p-5 md:p-8 min-h-screen w-full">
-      <div className="max-w-[1100px] mx-auto">
-        
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">Fila Pericial</h1>
-            <p className="text-sm text-[#737373] mt-1">
-              {doctor.name} • {doctor.crm ? `CRM ${doctor.crm}` : 'Médico Perito'} • {doctor.specialty || 'Medicina do Trabalho'}
+    <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <div className="max-w-6xl mx-auto space-y-6">
+        {/* Cabeçalho */}
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#0f172a] tracking-tight">
+              Fila pericial
+            </h1>
+            <p className="text-sm text-[#475569] flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-semibold text-[#0f172a] inline-flex items-center gap-1.5">
+                <Stethoscope className="w-4 h-4 text-[#1b72b8]" />
+                {user.name}
+              </span>
+              <span className="font-mono text-xs bg-white border border-[#dce4ee] px-2 py-0.5 rounded-md text-[#124e82]">
+                {formatCrm(user.crm)}
+              </span>
+              <span>{user.specialty || 'Medicina do Trabalho'}</span>
             </p>
           </div>
-          <div className="flex items-center gap-3">
+
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/doctor/settings"
-              className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#141414] hover:bg-[#1a1a1a] border border-[#262626] hover:border-[#404040] text-xs font-medium text-[#d4d4d4] hover:text-white rounded-lg transition-all"
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                certValid
+                  ? 'bg-[#ecfdf5] border-[#a7f3d0] text-[#065f46] hover:bg-[#d1fae5]'
+                  : certExpired
+                  ? 'bg-[#fef2f2] border-[#fecaca] text-[#b91c1c] hover:bg-[#fee2e2]'
+                  : 'bg-[#fffbeb] border-[#fde68a] text-[#92400e] hover:bg-[#fef3c7]'
+              }`}
             >
-              <Settings className="w-3.5 h-3.5 text-[#10a37f]" />
-              <span>Meu Perfil / CRM</span>
+              {certValid ? (
+                <>
+                  <ShieldCheck className="w-4 h-4 text-[#0b8765]" />
+                  <span>
+                    {certificate?.isIcpBrasil
+                      ? 'Certificado A1 ICP-Brasil ativo'
+                      : 'Certificado A1 ativo'}
+                  </span>
+                </>
+              ) : certExpired ? (
+                <>
+                  <AlertTriangle className="w-4 h-4 text-[#dc2626]" />
+                  <span>Certificado A1 expirado — renovar</span>
+                </>
+              ) : (
+                <>
+                  <FileKey2 className="w-4 h-4 text-[#b45309]" />
+                  <span>Configurar certificado A1</span>
+                </>
+              )}
             </Link>
-            {casesReadyToReview > 0 && (
-              <div className="flex items-center gap-2 bg-[#10a37f]/10 border border-[#10a37f]/20 px-3 py-1.5 rounded-lg">
-                <div className="w-1.5 h-1.5 rounded-full bg-[#10a37f] animate-pulse" />
-                <span className="text-xs font-medium text-[#10a37f]">
-                  {casesReadyToReview} caso(s) aguardando revisão
-                </span>
-              </div>
-            )}
           </div>
-        </div>
+        </header>
 
-        {/* Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-          <div className="bg-[#141414] border border-[#1e1e1e] rounded-xl p-5 card-hover">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium text-[#737373] uppercase tracking-wider">Aguardando Homologação</span>
-              <div className="w-8 h-8 rounded-lg bg-[#eab308]/10 border border-[#eab308]/20 flex items-center justify-center">
-                <Clock className="w-4 h-4 text-[#eab308]" />
-              </div>
+        {/* Faixa de indicadores */}
+        <section
+          aria-label="Resumo da fila"
+          className="surface-sheet rounded-2xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#e2e8f0]"
+        >
+          <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold text-[#475569]">
+                Aguardando revisão
+              </p>
+              <p className="text-3xl font-extrabold text-[#b45309] mt-1.5 tabular-nums">
+                {casesReadyToReview}
+              </p>
+              <p className="text-xs text-[#64748b] mt-1">
+                Minutas prontas para homologação
+              </p>
             </div>
-            <p className="text-3xl font-bold text-[#eab308]">
-              {casesReadyToReview}
-            </p>
-            <span className="text-xs text-[#404040] mt-1 block">
-              Minutas técnicas para revisão imediata
-            </span>
-          </div>
-
-          <div className="bg-[#141414] border border-[#1e1e1e] rounded-xl p-5 card-hover">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-medium text-[#737373] uppercase tracking-wider">Laudos Homologados</span>
-              <div className="w-8 h-8 rounded-lg bg-[#10a37f]/10 border border-[#10a37f]/20 flex items-center justify-center">
-                <CheckCircle2 className="w-4 h-4 text-[#10a37f]" />
-              </div>
+            <div className="w-10 h-10 rounded-xl bg-[#fffbeb] border border-[#fde68a] text-[#b45309] flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" />
             </div>
-            <p className="text-3xl font-bold text-[#10a37f]">
-              {completedCases.length}
-            </p>
-            <span className="text-xs text-[#404040] mt-1 block">
-              Assinados e liberados
-            </span>
           </div>
-        </div>
 
-        {/* Pending Queue */}
-        <div className="bg-[#141414] border border-[#1e1e1e] rounded-xl overflow-hidden mb-6 shadow-lg">
-          <div className="px-5 py-4 border-b border-[#1e1e1e] bg-[#111] flex justify-between items-center">
-            <h2 className="text-sm font-semibold text-white">Acompanhamento e Fila de Homologação</h2>
-            <span className="text-xs text-[#404040]">Ordem cronológica</span>
+          <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold text-[#475569]">
+                Em triagem pela IA
+              </p>
+              <p className="text-3xl font-extrabold text-[#1b72b8] mt-1.5 tabular-nums">
+                {casesProcessing}
+              </p>
+              <p className="text-xs text-[#64748b] mt-1">
+                Lendo PDFs e estruturando laudo
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#ebf3fc] border border-[#c7ddf7] text-[#1b72b8] flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5" />
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold text-[#475569]">
+                Laudos homologados
+              </p>
+              <p className="text-3xl font-extrabold text-[#0b8765] mt-1.5 tabular-nums">
+                {totalCompletedCount}
+              </p>
+              <p className="text-xs text-[#64748b] mt-1">
+                Assinados e liberados ao parceiro
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#ecfdf5] border border-[#a7f3d0] text-[#0b8765] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+          </div>
+        </section>
+
+        {/* Fila de Homologação Pendente */}
+        <section className="surface-sheet rounded-2xl overflow-hidden">
+          <div className="px-5 sm:px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fafc] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-[#0f172a]">
+                Atendimentos pendentes de revisão
+              </h2>
+              <p className="text-xs text-[#64748b]">
+                Ordenados do mais antigo para o mais recente
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-[#475569] bg-white border border-[#dce4ee] px-2.5 py-1 rounded-lg">
+              {pendingCases.length} na fila
+            </span>
           </div>
 
           {pendingCases.length === 0 ? (
-            <div className="text-center py-16 text-[#404040]">
-              <div className="w-14 h-14 rounded-full bg-[#10a37f]/10 border border-[#10a37f]/20 flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 className="w-6 h-6 text-[#10a37f]" />
+            <div className="py-16 px-6 text-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#ecfdf5] border border-[#a7f3d0] text-[#0b8765] flex items-center justify-center mx-auto mb-3">
+                <CheckCircle2 className="w-6 h-6" />
               </div>
-              <p className="text-sm">Nenhum caso pendente no momento.</p>
-              <p className="text-xs mt-1 text-[#333]">Novos casos aparecerão aqui automaticamente.</p>
+              <p className="text-sm font-semibold text-[#0f172a]">
+                Nenhum caso pendente no momento
+              </p>
+              <p className="text-xs text-[#64748b] mt-1">
+                Assim que uma empresa enviar um novo atendimento, ele aparecerá aqui.
+              </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="text-xs text-[#555] uppercase bg-[#111] border-b border-[#1e1e1e]">
-                  <tr>
-                    <th className="px-5 py-3 font-medium">Data</th>
-                    <th className="px-5 py-3 font-medium">Paciente / Protocolo</th>
-                    <th className="px-5 py-3 font-medium">Empresa</th>
-                    <th className="px-5 py-3 font-medium">Status do Fluxo</th>
-                    <th className="px-5 py-3 font-medium text-right">Ação</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#1e1e1e]">
-                  {pendingCases.map((c: PendingCaseItem) => {
-                    const prog = getProgress(c.status);
-                    return (
-                      <tr key={c.id} className="hover:bg-[#1a1a1a] transition-colors">
-                        <td className="px-5 py-3.5 text-[#737373] whitespace-nowrap">
-                          {new Date(c.updatedAt).toLocaleDateString('pt-BR')}
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <p className="font-medium text-white">{c.patientName}</p>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-[#555] font-mono text-xs">#{c.id.slice(-6).toUpperCase()}</span>
-                            {c.documents && c.documents.length > 0 && (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-[#10a37f] bg-[#10a37f]/10 px-1.5 py-0.5 rounded border border-[#10a37f]/20 font-medium">
-                                <Paperclip className="w-3 h-3" />
-                                {c.documents.length} anexo(s)
+            <>
+              {/* Desktop table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="text-xs font-semibold text-[#475569] bg-[#f8fafc] border-b border-[#e2e8f0]">
+                    <tr>
+                      <th className="px-6 py-3.5">Atualizado em</th>
+                      <th className="px-6 py-3.5">Paciente e protocolo</th>
+                      <th className="px-6 py-3.5">Solicitante</th>
+                      <th className="px-6 py-3.5">Andamento</th>
+                      <th className="px-6 py-3.5 text-right">Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#edf2f7]">
+                    {pendingCases.map((c) => {
+                      const prog = getProgress(c.status);
+                      return (
+                        <tr
+                          key={c.id}
+                          className="hover:bg-[#f8fbff] transition-colors"
+                        >
+                          <td className="px-6 py-4 text-[#475569] whitespace-nowrap text-[13px]">
+                            {new Date(c.updatedAt).toLocaleDateString('pt-BR')}
+                          </td>
+                          <td className="px-6 py-4">
+                            <p className="font-semibold text-[#0f172a]">
+                              {c.patientName}
+                            </p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className="font-mono text-xs text-[#64748b]">
+                                #{c.id.slice(-6).toUpperCase()}
+                              </span>
+                              {c.documents.length > 0 && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#124e82] bg-[#ebf3fc] border border-[#c7ddf7] px-2 py-0.5 rounded-md">
+                                  <Paperclip className="w-3 h-3 text-[#1b72b8]" />
+                                  {c.documents.length} anexo(s)
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 text-[#475569] text-[13px] max-w-[240px] truncate">
+                            {c.partner?.tradeName || c.partner?.name || 'Não informada'}
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="w-40 space-y-1.5">
+                              <div className="flex items-center justify-between gap-2 text-xs">
+                                <span
+                                  className={`font-semibold text-[11px] px-2 py-0.5 rounded-md border ${prog.pill}`}
+                                >
+                                  {prog.label}
+                                </span>
+                                <span className="text-[11px] font-mono text-[#64748b]">
+                                  {prog.pct}%
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full bg-[#e2e8f0] rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full ${prog.bar} rounded-full`}
+                                  style={{ width: `${prog.pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 text-right whitespace-nowrap">
+                            {c.status === 'PENDING_REVIEW' ? (
+                              <Link
+                                href={`/doctor/review/${c.id}`}
+                                className="btn-primary inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg"
+                              >
+                                Revisar laudo
+                              </Link>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 bg-[#f1f5f9] border border-[#dce4ee] text-[#64748b] text-xs font-medium px-3.5 py-2 rounded-lg">
+                                Processando IA...
                               </span>
                             )}
-                          </div>
-                        </td>
-                        <td className="px-5 py-3.5 text-[#737373]">{c.partner?.name || '—'}</td>
-                        <td className="px-5 py-3.5">
-                          <div className="flex flex-col gap-1.5 w-32">
-                            <div className="flex justify-between items-center text-[10px] uppercase font-bold text-[#a3a3a3] tracking-wider">
-                              <span className="flex items-center gap-1">
-                                {c.status === 'PROCESSING_AI' && <div className="w-1.5 h-1.5 bg-[#3b82f6] rounded-full animate-pulse" />}
-                                {prog.label}
-                              </span>
-                              <span>{prog.pct}%</span>
-                            </div>
-                            <div className="h-1.5 w-full bg-[#262626] rounded-full overflow-hidden">
-                              <div className={`h-full ${prog.color} transition-all duration-1000 ease-out`} style={{ width: `${prog.pct}%` }} />
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-5 py-3.5 text-right">
-                          {c.status === 'PENDING_REVIEW' ? (
-                            <Link 
-                              href={`/doctor/review/${c.id}`} 
-                              className="btn-primary inline-flex items-center gap-1.5 text-white text-xs font-medium px-4 py-2 rounded-md shadow-lg shadow-[#10a37f]/20"
-                            >
-                              Revisar Laudo
-                            </Link>
-                          ) : (
-                            <button disabled className="bg-[#262626] text-[#737373] inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-md cursor-not-allowed">
-                              Aguardando IA
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
 
-        {/* Completed */}
+              {/* Mobile cards */}
+              <div className="md:hidden divide-y divide-[#e2e8f0]">
+                {pendingCases.map((c) => {
+                  const prog = getProgress(c.status);
+                  return (
+                    <div key={c.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-bold text-[#0f172a] text-sm">
+                            {c.patientName}
+                          </p>
+                          <p className="text-xs text-[#475569] truncate mt-0.5">
+                            {c.partner?.tradeName || c.partner?.name || 'Não informada'}
+                          </p>
+                        </div>
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${prog.pill}`}
+                        >
+                          {prog.label}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs text-[#64748b]">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono">
+                            #{c.id.slice(-6).toUpperCase()}
+                          </span>
+                          <span>{new Date(c.updatedAt).toLocaleDateString('pt-BR')}</span>
+                          {c.documents.length > 0 && (
+                            <span className="inline-flex items-center gap-1 text-[#124e82]">
+                              <Paperclip className="w-3 h-3" />
+                              {c.documents.length}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {c.status === 'PENDING_REVIEW' ? (
+                        <Link
+                          href={`/doctor/review/${c.id}`}
+                          className="btn-primary w-full inline-flex items-center justify-center text-xs font-semibold px-4 py-2.5 rounded-xl"
+                        >
+                          Revisar laudo
+                        </Link>
+                      ) : (
+                        <div className="w-full text-center bg-[#f1f5f9] border border-[#dce4ee] text-[#64748b] text-xs font-medium px-4 py-2.5 rounded-xl">
+                          Processando IA...
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* Últimos Laudos Homologados */}
         {completedCases.length > 0 && (
-          <div className="bg-[#141414] border border-[#1e1e1e] rounded-xl overflow-hidden shadow-lg">
-            <div className="px-5 py-4 border-b border-[#1e1e1e] bg-[#111]">
-              <h3 className="text-sm font-semibold text-white">Últimos Laudos</h3>
+          <section className="surface-sheet rounded-2xl overflow-hidden">
+            <div className="px-5 sm:px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fafc] flex items-center justify-between">
+              <h2 className="text-base font-bold text-[#0f172a]">
+                Laudos homologados recentes
+              </h2>
+              <span className="text-xs text-[#64748b]">
+                Exibindo {completedCases.length} de {totalCompletedCount}
+              </span>
             </div>
+
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="text-xs text-[#555] uppercase bg-[#111] border-b border-[#1e1e1e]">
+                <thead className="text-xs font-semibold text-[#475569] bg-[#f8fafc] border-b border-[#e2e8f0]">
                   <tr>
-                    <th className="px-5 py-3 font-medium">Data</th>
-                    <th className="px-5 py-3 font-medium">Paciente / Protocolo</th>
-                    <th className="px-5 py-3 font-medium">Empresa</th>
-                    <th className="px-5 py-3 font-medium text-right">Laudo</th>
+                    <th className="px-6 py-3.5">Assinado em</th>
+                    <th className="px-6 py-3.5">Paciente e protocolo</th>
+                    <th className="px-6 py-3.5">Solicitante</th>
+                    <th className="px-6 py-3.5">Assinatura</th>
+                    <th className="px-6 py-3.5 text-right">Documento</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1e1e1e]">
-                  {completedCases.map((c: CompletedCaseItem) => (
-                    <tr key={c.id} className="hover:bg-[#1a1a1a] transition-colors">
-                      <td className="px-5 py-3.5 text-[#737373]">
-                        {c.report?.signedAt ? new Date(c.report.signedAt).toLocaleDateString('pt-BR') : '—'}
+                <tbody className="divide-y divide-[#edf2f7]">
+                  {completedCases.map((c) => (
+                    <tr key={c.id} className="hover:bg-[#f8fbff] transition-colors">
+                      <td className="px-6 py-4 text-[#475569] whitespace-nowrap text-[13px]">
+                        {c.report?.signedAt
+                          ? new Date(c.report.signedAt).toLocaleDateString('pt-BR')
+                          : '—'}
                       </td>
-                      <td className="px-5 py-3.5">
-                        <p className="font-medium text-white">{c.patientName}</p>
-                        <p className="text-[#555] font-mono text-xs">#{c.id.slice(-6).toUpperCase()}</p>
+                      <td className="px-6 py-4">
+                        <p className="font-semibold text-[#0f172a]">{c.patientName}</p>
+                        <p className="font-mono text-xs text-[#64748b] mt-0.5">
+                          #{c.id.slice(-6).toUpperCase()}
+                        </p>
                       </td>
-                      <td className="px-5 py-3.5 text-[#737373]">{c.partner?.name}</td>
-                      <td className="px-5 py-3.5 text-right">
-                        <Link 
-                          href={`/api/report/download/${c.id}`} 
-                          target="_blank" 
-                          className="text-xs text-[#10a37f] hover:text-[#12b88e] font-medium transition-colors border border-[#10a37f]/30 px-3 py-1.5 rounded bg-[#10a37f]/5"
-                        >
-                          Visualizar PDF →
-                        </Link>
+                      <td className="px-6 py-4 text-[#475569] text-[13px] max-w-[240px] truncate">
+                        {c.partner?.tradeName || c.partner?.name || '—'}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        {getSignatureBadge(c.report?.signatureType)}
+                      </td>
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          {c.report?.signatureCode && (
+                            <Link
+                              href={`/verificar/${encodeURIComponent(c.report.signatureCode)}`}
+                              target="_blank"
+                              className="btn-secondary inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg"
+                              title="Abrir página pública de verificação"
+                            >
+                              <ExternalLink className="w-3 h-3 text-[#64748b]" />
+                              <span>Validar</span>
+                            </Link>
+                          )}
+                          <Link
+                            href={`/api/report/download/${c.id}`}
+                            target="_blank"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#124e82] bg-[#ebf3fc] hover:bg-[#dceafb] border border-[#c7ddf7] px-3 py-1.5 rounded-lg transition-colors"
+                          >
+                            <FileText className="w-3.5 h-3.5 text-[#1b72b8]" />
+                            <span>Abrir PDF</span>
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
         )}
       </div>
     </div>

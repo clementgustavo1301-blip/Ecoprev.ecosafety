@@ -1,103 +1,277 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #f5f5f5;
+@theme inline {
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-    --card: #141414;
-    --card-foreground: #f5f5f5;
+  --color-canvas: #f3f6fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-ink-subtle: #64748b;
 
-    --primary: #10a37f;
-    --primary-foreground: #ffffff;
+  --color-brand: #1b72b8;
+  --color-brand-deep: #124e82;
+  --color-brand-sky: #6ca1ff;
+  --color-brand-soft: #99beff;
+  --color-brand-ice: #d5e4ff;
+  --color-brand-wash: #ebf3fc;
 
-    --secondary: #1a1a1a;
-    --secondary-foreground: #f5f5f5;
+  --color-verified: #0b8765;
+  --color-verified-wash: #ecfdf5;
+  --color-warning: #b45309;
+  --color-warning-wash: #fffbeb;
+  --color-danger: #dc2626;
+  --color-danger-wash: #fef2f2;
 
-    --muted: #262626;
-    --muted-foreground: #a3a3a3;
-
-    --accent: #10a37f;
-    --accent-foreground: #ffffff;
-
-    --destructive: #ef4444;
-    --destructive-foreground: #ffffff;
-
-    --border: #262626;
-    --input: #1a1a1a;
-    --ring: #10a37f;
-
-    --radius: 0.625rem;
-  }
+  --color-line: #dce4ee;
+  --color-line-strong: #cbd5e1;
 }
 
 @layer base {
+  :root {
+    --background: #f3f6fa;
+    --foreground: #0f172a;
+    --card: #ffffff;
+    --card-foreground: #0f172a;
+    --primary: #1b72b8;
+    --primary-foreground: #ffffff;
+    --secondary: #ebf3fc;
+    --secondary-foreground: #124e82;
+    --muted: #f1f5f9;
+    --muted-foreground: #475569;
+    --accent: #1b72b8;
+    --accent-foreground: #ffffff;
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --border: #dce4ee;
+    --input: #ffffff;
+    --ring: #1b72b8;
+    --radius: 0.75rem;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
   * {
     border-color: var(--border);
   }
+
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
-  ::selection {
-    background-color: var(--accent);
-    color: var(--accent-foreground);
+
+  button,
+  [role="button"],
+  a,
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1b72b8;
+    outline-offset: 2px;
   }
 }
 
-/* Scrollbar */
+/* Subtle architectural scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #333;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: #cbd5e1;
+  border-radius: 999px;
 }
 
-/* Utilities */
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
 @layer utilities {
-  .glow-green {
-    box-shadow: 0 0 80px rgba(16, 163, 127, 0.15), 0 0 160px rgba(16, 163, 127, 0.05);
-  }
-  .glow-subtle {
-    box-shadow: 0 1px 3px rgba(0,0,0,0.5), 0 0 40px rgba(255,255,255,0.02);
-  }
-  .gradient-text {
-    background: linear-gradient(135deg, #10a37f 0%, #1a7f64 50%, #10a37f 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .gradient-text-white {
-    background: linear-gradient(135deg, #ffffff 0%, #a3a3a3 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .card-hover {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0,0,0,0.4), 0 0 1px rgba(255,255,255,0.1);
-    border-color: #333;
-  }
   .btn-primary {
-    background: linear-gradient(135deg, #10a37f 0%, #0d8c6d 100%);
-    transition: all 0.2s ease;
+    background-color: #1b72b8;
+    color: #ffffff;
+    transition: background-color 180ms ease, box-shadow 180ms ease, transform 120ms ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(27, 114, 184, 0.18);
   }
-  .btn-primary:hover {
-    background: linear-gradient(135deg, #12b88e 0%, #10a37f 100%);
-    box-shadow: 0 4px 20px rgba(16, 163, 127, 0.3);
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: #145a93;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.1), 0 8px 20px rgba(27, 114, 184, 0.24);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+
+  .btn-verified {
+    background-color: #0b8765;
+    color: #ffffff;
+    transition: background-color 180ms ease, box-shadow 180ms ease, transform 120ms ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(11, 135, 101, 0.2);
+  }
+
+  .btn-verified:hover:not(:disabled) {
+    background-color: #086e52;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.1), 0 8px 20px rgba(11, 135, 101, 0.26);
+  }
+
+  .btn-secondary {
+    background-color: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  .input-field {
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    color: #0f172a;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .input-field::placeholder {
+    color: #94a3b8;
+  }
+
+  .input-field:hover:not(:disabled) {
+    border-color: #94a3b8;
+  }
+
+  .input-field:focus {
+    outline: none;
+    border-color: #1b72b8;
+    box-shadow: 0 0 0 3px rgba(27, 114, 184, 0.14);
+  }
+
+  .input-field:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    border-color: #dce4ee;
+  }
+
+  .surface-sheet {
+    background-color: #ffffff;
+    border: 1px solid #dce4ee;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.03);
+  }
+
+  .surface-elevated {
+    background-color: #ffffff;
+    border: 1px solid #d5e0ee;
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+
+  /* Official ECOCLINIC 3-tone stepped top accent */
+  .eco-stripe-bar {
+    background: linear-gradient(90deg, #6ca1ff 0%, #6ca1ff 52%, #99beff 52%, #99beff 78%, #d5e4ff 78%, #d5e4ff 100%);
+  }
+
+  /* Clean reading typography for formatted medical report preview */
+  .report-prose {
+    color: #1e293b;
+    font-size: 0.9375rem;
+    line-height: 1.72;
+  }
+
+  .report-prose h1,
+  .report-prose h2 {
+    color: #124e82;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-top: 1.5rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1.5px solid #d5e4ff;
+  }
+
+  .report-prose h2:first-child {
+    margin-top: 0;
+  }
+
+  .report-prose h3 {
+    color: #0f172a;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    margin-top: 1.15rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .report-prose p {
+    margin-bottom: 0.75rem;
+    text-align: justify;
+  }
+
+  .report-prose ul,
+  .report-prose ol {
+    margin-bottom: 0.85rem;
+    padding-left: 1.25rem;
+  }
+
+  .report-prose ul {
+    list-style-type: disc;
+  }
+
+  .report-prose ol {
+    list-style-type: decimal;
+  }
+
+  .report-prose li {
+    margin-bottom: 0.35rem;
+  }
+
+  .report-prose blockquote {
+    border-left: 3px solid #6ca1ff;
+    background-color: #f4f8ff;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+    color: #334155;
+    font-style: italic;
+    margin: 0.85rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

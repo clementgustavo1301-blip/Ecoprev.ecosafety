@@ -2,18 +2,18 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  Building2, 
-  ArrowLeft, 
-  Save, 
-  CheckCircle2, 
-  Search, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  ShieldCheck, 
+import {
+  Building2,
+  ArrowLeft,
+  Save,
+  CheckCircle2,
+  MapPin,
+  Phone,
+  Mail,
+  ShieldCheck,
   FileCheck2,
-  RefreshCw
+  RefreshCw,
+  AlertTriangle,
 } from "lucide-react";
 
 export default function PartnerSettingsPage() {
@@ -31,11 +31,12 @@ export default function PartnerSettingsPage() {
   const [email, setEmail] = useState("");
 
   const formatCnpj = (val: string) => {
-    const raw = val.replace(/\D/g, '').slice(0, 14);
+    const raw = val.replace(/\D/g, "").slice(0, 14);
     if (raw.length <= 2) return raw;
     if (raw.length <= 5) return `${raw.slice(0, 2)}.${raw.slice(2)}`;
     if (raw.length <= 8) return `${raw.slice(0, 2)}.${raw.slice(2, 5)}.${raw.slice(5)}`;
-    if (raw.length <= 12) return `${raw.slice(0, 2)}.${raw.slice(2, 5)}.${raw.slice(5, 8)}/${raw.slice(8)}`;
+    if (raw.length <= 12)
+      return `${raw.slice(0, 2)}.${raw.slice(2, 5)}.${raw.slice(5, 8)}/${raw.slice(8)}`;
     return `${raw.slice(0, 2)}.${raw.slice(2, 5)}.${raw.slice(5, 8)}/${raw.slice(8, 12)}-${raw.slice(12, 14)}`;
   };
 
@@ -62,7 +63,7 @@ export default function PartnerSettingsPage() {
   }, []);
 
   const handleFetchCnpj = async () => {
-    const clean = cnpj.replace(/\D/g, '');
+    const clean = cnpj.replace(/\D/g, "");
     if (clean.length !== 14) {
       setErrorMsg("O CNPJ deve conter 14 dígitos.");
       return;
@@ -76,7 +77,9 @@ export default function PartnerSettingsPage() {
       const res = await fetch(`/api/cnpj/${clean}`);
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "Não foi possível consultar os dados deste CNPJ na Receita Federal.");
+        throw new Error(
+          data.error || "Não foi possível consultar os dados deste CNPJ na Receita Federal."
+        );
       }
 
       if (data.companyName) setName(data.companyName);
@@ -84,10 +87,10 @@ export default function PartnerSettingsPage() {
       if (data.phone) setPhone(data.phone);
       if (data.address) setAddress(data.address);
 
-      setSuccessMsg("Dados da empresa atualizados com sucesso a partir da Receita Federal!");
+      setSuccessMsg("Dados da empresa carregados a partir da Receita Federal.");
       setTimeout(() => setSuccessMsg(""), 4000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Erro ao consultar CNPJ");
+      setErrorMsg(err.message || "Erro ao consultar CNPJ.");
     } finally {
       setFetchingCnpj(false);
     }
@@ -108,13 +111,13 @@ export default function PartnerSettingsPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Falha ao salvar dados");
+        throw new Error(data.error || "Falha ao salvar dados.");
       }
 
-      setSuccessMsg(data.message || "Dados atualizados com sucesso!");
+      setSuccessMsg(data.message || "Dados atualizados com sucesso.");
       setTimeout(() => setSuccessMsg(""), 4000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Erro ao atualizar dados");
+      setErrorMsg(err.message || "Erro ao atualizar dados.");
     } finally {
       setSaving(false);
     }
@@ -122,69 +125,74 @@ export default function PartnerSettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0a0a0a]">
-        <div className="w-7 h-7 border-2 border-[#10a37f]/30 border-t-[#10a37f] rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-[#f3f6fa]">
+        <div className="w-7 h-7 border-2 border-[#1b72b8]/25 border-t-[#1b72b8] rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="p-5 md:p-8 min-h-screen w-full bg-[#0a0a0a]">
-      <div className="max-w-[850px] mx-auto">
-        
-        {/* Navigation Back */}
-        <div className="mb-6">
-          <Link 
-            href="/partner/dashboard" 
-            className="inline-flex items-center gap-2 text-sm text-[#737373] hover:text-white transition-colors"
+    <div className="min-h-screen w-full bg-[#f3f6fa] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <div className="max-w-5xl mx-auto space-y-6">
+        <div>
+          <Link
+            href="/partner/dashboard"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-[#1b72b8] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Voltar para o painel da empresa
+            <span>Voltar para meus atendimentos</span>
           </Link>
         </div>
 
-        {/* Page Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              <Building2 className="w-6 h-6 text-[#10a37f]" />
-              Configurações da Empresa Parceira
-            </h1>
-            <p className="text-sm text-[#737373] mt-1">
-              Gerencie a Razão Social, CNPJ e endereço utilizados nos relatórios e laudos admissionais e periciais.
-            </p>
-          </div>
-        </div>
+        <header className="space-y-1">
+          <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#0f172a] tracking-tight">
+            Dados da empresa
+          </h1>
+          <p className="text-sm text-[#475569]">
+            Gerencie a Razão Social, CNPJ e endereço exibidos na identificação de cada laudo
+            pericial emitido.
+          </p>
+        </header>
 
-        {/* Feedback Messages */}
         {successMsg && (
-          <div className="bg-[#10a37f]/10 border border-[#10a37f]/20 text-[#10a37f] px-4 py-3 rounded-xl mb-6 text-sm flex items-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            {successMsg}
+          <div className="bg-[#ecfdf5] border border-[#a7f3d0] text-[#065f46] px-4 py-3 rounded-xl text-sm flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-[#0b8765] shrink-0" />
+            <span>{successMsg}</span>
           </div>
         )}
 
         {errorMsg && (
-          <div className="bg-[#ef4444]/10 border border-[#ef4444]/20 text-[#ef4444] px-4 py-3 rounded-xl mb-6 text-sm">
-            {errorMsg}
+          <div
+            role="alert"
+            className="bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] px-4 py-3 rounded-xl text-sm flex items-center gap-2.5"
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          {/* Main Form */}
-          <div className="md:col-span-2">
-            <form onSubmit={handleSave} className="bg-[#141414] border border-[#1e1e1e] rounded-xl p-6 shadow-xl flex flex-col gap-4">
-              <h2 className="text-sm font-semibold text-white uppercase tracking-wider text-[#a3a3a3] pb-3 border-b border-[#1e1e1e]">
-                Dados Cadastrais da Empresa
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form
+            onSubmit={handleSave}
+            className="lg:col-span-8 surface-sheet rounded-2xl overflow-hidden"
+          >
+            <div className="h-1 eco-stripe-bar w-full" />
+            <div className="px-6 py-4 border-b border-[#e2e8f0] bg-[#f8fafc]">
+              <h2 className="text-sm font-bold text-[#0f172a]">
+                Cadastro corporativo
               </h2>
+            </div>
 
-              {/* CNPJ com busca na Receita */}
+            <div className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#a3a3a3] mb-1.5 flex items-center justify-between">
-                  <span>CNPJ da Empresa</span>
-                  <span className="text-[11px] text-[#10a37f] font-normal">Integração Receita Federal</span>
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-[13px] font-semibold text-[#1e293b]">
+                    CNPJ da empresa
+                  </label>
+                  <span className="text-xs font-medium text-[#1b72b8]">
+                    Consulta Receita Federal
+                  </span>
+                </div>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -193,171 +201,163 @@ export default function PartnerSettingsPage() {
                     onChange={(e) => setCnpj(formatCnpj(e.target.value))}
                     placeholder="00.000.000/0001-00"
                     maxLength={18}
-                    className="flex-1 bg-[#0d0d0d] border border-[#262626] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-[#404040] focus:outline-none focus:border-[#10a37f]/50 focus:ring-1 focus:ring-[#10a37f]/20 transition-all font-mono"
+                    className="input-field font-mono flex-1"
                   />
                   <button
                     type="button"
                     onClick={handleFetchCnpj}
-                    disabled={fetchingCnpj || cnpj.replace(/\D/g, '').length !== 14}
-                    className="bg-[#10a37f]/10 hover:bg-[#10a37f]/20 border border-[#10a37f]/20 text-[#10a37f] text-xs font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
-                    title="Puxar dados atualizados da Receita Federal"
+                    disabled={fetchingCnpj || cnpj.replace(/\D/g, "").length !== 14}
+                    className="btn-secondary px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-45"
                   >
                     {fetchingCnpj ? (
-                      <div className="w-4 h-4 border-2 border-[#10a37f]/30 border-t-[#10a37f] rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-[#1b72b8]/30 border-t-[#1b72b8] rounded-full animate-spin" />
                     ) : (
                       <>
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        Puxar Receita
+                        <RefreshCw className="w-3.5 h-3.5 text-[#1b72b8]" />
+                        <span>Puxar Receita</span>
                       </>
                     )}
                   </button>
                 </div>
-                <span className="text-[11px] text-[#555] mt-1 block">
-                  Clique em &quot;Puxar Receita&quot; para carregar automaticamente a Razão Social, Fantasia e Endereço.
-                </span>
               </div>
 
-              {/* Razão Social */}
               <div>
-                <label className="block text-xs font-medium text-[#a3a3a3] mb-1.5">
-                  Razão Social (Nome Oficial)
+                <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5">
+                  Razão social
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Ex: Empresa Parceira de Saúde e Segurança Ltda"
-                  className="w-full bg-[#0d0d0d] border border-[#262626] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-[#404040] focus:outline-none focus:border-[#10a37f]/50 focus:ring-1 focus:ring-[#10a37f]/20 transition-all"
+                  placeholder="Nome empresarial oficial"
+                  className="input-field"
                 />
               </div>
 
-              {/* Nome Fantasia */}
               <div>
-                <label className="block text-xs font-medium text-[#a3a3a3] mb-1.5">
-                  Nome Fantasia
+                <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5">
+                  Nome fantasia
                 </label>
                 <input
                   type="text"
                   value={tradeName}
                   onChange={(e) => setTradeName(e.target.value)}
-                  placeholder="Ex: EcoPrev Parceiro"
-                  className="w-full bg-[#0d0d0d] border border-[#262626] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-[#404040] focus:outline-none focus:border-[#10a37f]/50 focus:ring-1 focus:ring-[#10a37f]/20 transition-all"
+                  placeholder="Nome exibido no painel"
+                  className="input-field"
                 />
               </div>
 
-              {/* Telefone */}
-              <div>
-                <label className="block text-xs font-medium text-[#a3a3a3] mb-1.5 flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-[#10a37f]" />
-                  Telefone de Contato
-                </label>
-                <input
-                  type="text"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="(00) 00000-0000"
-                  className="w-full bg-[#0d0d0d] border border-[#262626] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-[#404040] focus:outline-none focus:border-[#10a37f]/50 focus:ring-1 focus:ring-[#10a37f]/20 transition-all"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5 text-[#1b72b8]" />
+                    <span>Telefone de contato</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="(00) 00000-0000"
+                    className="input-field"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[13px] font-semibold text-[#64748b] mb-1.5 flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>E-mail de acesso</span>
+                  </label>
+                  <input type="email" disabled value={email} className="input-field" />
+                </div>
               </div>
 
-              {/* Endereço */}
               <div>
-                <label className="block text-xs font-medium text-[#a3a3a3] mb-1.5 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#10a37f]" />
-                  Endereço Completo
+                <label className="block text-[13px] font-semibold text-[#1e293b] mb-1.5 flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#1b72b8]" />
+                  <span>Endereço completo</span>
                 </label>
                 <textarea
                   rows={2}
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Rua, Número, Bairro, Cidade/UF, CEP"
-                  className="w-full bg-[#0d0d0d] border border-[#262626] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-[#404040] focus:outline-none focus:border-[#10a37f]/50 focus:ring-1 focus:ring-[#10a37f]/20 transition-all resize-none"
+                  placeholder="Rua, número, bairro, cidade/UF, CEP"
+                  className="input-field resize-none"
                 />
               </div>
 
-              {/* E-mail (somente leitura) */}
-              <div>
-                <label className="block text-xs font-medium text-[#555] mb-1.5 flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#555]" />
-                  E-mail da Conta (Login)
-                </label>
-                <input
-                  type="email"
-                  disabled
-                  value={email}
-                  className="w-full bg-[#111] border border-[#1e1e1e] rounded-lg px-3.5 py-2.5 text-sm text-[#737373] cursor-not-allowed"
-                />
-              </div>
-
-              <div className="pt-3 border-t border-[#1e1e1e] flex justify-end">
+              <div className="pt-3 border-t border-[#e2e8f0] flex justify-end">
                 <button
                   type="submit"
                   disabled={saving}
-                  className="btn-primary inline-flex items-center gap-2 text-white text-sm font-semibold px-5 py-2.5 rounded-lg disabled:opacity-50 transition-all cursor-pointer shadow-lg shadow-[#10a37f]/15"
+                  className="btn-primary inline-flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-xl disabled:opacity-50"
                 >
                   {saving ? (
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      Salvar Alterações
+                      <span>Salvar alterações</span>
                     </>
                   )}
                 </button>
               </div>
-            </form>
-          </div>
+            </div>
+          </form>
 
-          {/* Side Preview Card */}
-          <div className="md:col-span-1 flex flex-col gap-4">
-            <div className="bg-[#141414] border border-[#1e1e1e] rounded-xl p-5 shadow-xl">
-              <h3 className="text-xs font-semibold text-white uppercase tracking-wider text-[#a3a3a3] mb-3 flex items-center gap-2">
-                <FileCheck2 className="w-4 h-4 text-[#10a37f]" />
-                Cartão da Empresa
-              </h3>
-              <p className="text-[12px] text-[#737373] mb-4">
-                Identificação corporativa exibida nos laudos periciais emitidos:
-              </p>
+          {/* Prévia corporativa lateral */}
+          <aside className="lg:col-span-4 space-y-4">
+            <div className="surface-sheet rounded-2xl p-5 space-y-3.5">
+              <div className="flex items-center gap-2">
+                <FileCheck2 className="w-4 h-4 text-[#1b72b8]" />
+                <h3 className="text-sm font-bold text-[#0f172a]">
+                  Identificação nos laudos
+                </h3>
+              </div>
 
-              <div className="bg-[#0d0d0d] border border-dashed border-[#262626] rounded-xl p-4 text-left">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#10a37f]/10 border border-[#10a37f]/20 flex items-center justify-center text-[#10a37f] shrink-0">
+              <div className="bg-[#f4f8ff] border border-[#c7ddf7] border-l-[3px] border-l-[#1b72b8] rounded-xl p-4 space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-white border border-[#c7ddf7] text-[#1b72b8] flex items-center justify-center shrink-0">
                     <Building2 className="w-4 h-4" />
                   </div>
-                  <div className="font-semibold text-white text-sm truncate">
-                    {tradeName || name || "Nome da Empresa"}
-                  </div>
+                  <p className="text-sm font-bold text-[#0f172a] leading-snug break-words">
+                    {tradeName || name || "Nome da empresa"}
+                  </p>
                 </div>
 
-                <div className="font-mono text-xs text-[#10a37f] font-medium mb-2">
+                <p className="font-mono text-xs font-semibold text-[#124e82]">
                   {cnpj || "00.000.000/0001-00"}
-                </div>
+                </p>
 
                 {name && name !== tradeName && (
-                  <div className="text-[11px] text-[#737373] mb-1">
-                    <span className="text-[#555]">Razão:</span> {name}
-                  </div>
+                  <p className="text-xs text-[#475569]">
+                    <span className="text-[#64748b]">Razão social: </span>
+                    {name}
+                  </p>
                 )}
 
                 {address && (
-                  <div className="text-[11px] text-[#a3a3a3] flex items-start gap-1 mt-2 pt-2 border-t border-[#1e1e1e]">
-                    <MapPin className="w-3.5 h-3.5 text-[#10a37f] shrink-0 mt-0.5" />
+                  <p className="text-xs text-[#475569] flex items-start gap-1.5 pt-2 border-t border-[#d5e4ff]">
+                    <MapPin className="w-3.5 h-3.5 text-[#1b72b8] shrink-0 mt-0.5" />
                     <span>{address}</span>
-                  </div>
+                  </p>
                 )}
               </div>
             </div>
 
-            <div className="bg-[#141414] border border-[#1e1e1e] rounded-xl p-4 text-xs text-[#737373] leading-relaxed">
-              <p className="font-medium text-white mb-1">🏢 Validade Documental</p>
-              Os dados de CNPJ e endereço são incluídos na identificação da empresa contratante em cada laudo pericial gerado.
+            <div className="bg-white border border-[#dce4ee] rounded-2xl p-5 text-xs text-[#475569] leading-relaxed space-y-1.5">
+              <p className="font-bold text-[#0f172a] inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#0b8765]" />
+                <span>Validade documental</span>
+              </p>
+              <p>
+                Razão social, CNPJ e endereço constam no cabeçalho de identificação da empresa
+                solicitante em cada parecer médico-pericial gerado.
+              </p>
             </div>
-          </div>
-
+          </aside>
         </div>
       </div>
     </div>
   );
 }
-

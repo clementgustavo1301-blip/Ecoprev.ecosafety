@@ -1,11 +1,18 @@
 import { redirect } from "next/navigation";
 
-export default function LoginPage({
+export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ role?: string }>;
+  searchParams: Promise<{ role?: string; onboarding?: string }>;
 }) {
-  // Login is now handled on the landing page
-  // Redirect there with the role param preserved
-  return redirect("/");
+  const params = await searchParams;
+  const query = new URLSearchParams();
+  if (params.role === "DOCTOR" || params.role === "PARTNER") {
+    query.set("role", params.role);
+  }
+  if (params.onboarding === "true") {
+    query.set("onboarding", "true");
+  }
+  const qs = query.toString();
+  redirect(qs ? `/?${qs}` : "/");
 }

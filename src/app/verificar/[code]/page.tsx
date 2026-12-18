@@ -1,8 +1,37 @@
+import type { Metadata } from 'next';
 import { prisma } from '@/lib/db';
-import Link from 'next/link';
-import { ShieldCheck, ShieldAlert, CheckCircle2, FileKey2, Calendar, Hash, Award, Building2 } from 'lucide-react';
+import {
+  ShieldCheck,
+  ShieldAlert,
+  CheckCircle2,
+  FileKey2,
+  Calendar,
+  Hash,
+  Award,
+  Phone,
+  Mail,
+  MapPin,
+} from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Verificação de Assinatura Digital — Ecoclinic',
+  description: 'Consulta pública somente leitura de autenticidade de assinatura digital.',
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
+};
+
+const VALID_CODE_REGEX = /^ECO-\d{4}-[A-F0-9]{8}$/;
+
+function formatCrm(crm?: string | null) {
+  if (!crm) return '';
+  const clean = crm.trim();
+  return /^crm\b/i.test(clean) ? clean : `CRM ${clean}`;
+}
 
 export default async function VerifySignaturePage({
   params,
@@ -10,13 +39,19 @@ export default async function VerifySignaturePage({
   params: Promise<{ code: string }>;
 }) {
   const { code } = await params;
-  const cleanCode = decodeURIComponent(code || '').trim().toUpperCase();
+  let cleanCode = '';
+  try {
+    cleanCode = decodeURIComponent(code || '').trim().toUpperCase();
+  } catch {
+    cleanCode = '';
+  }
+  const isWellFormed = VALID_CODE_REGEX.test(cleanCode);
 
-  const report = cleanCode
+  // Consulta estritamente mínima: nenhum dado do paciente, empresa solicitante, CID, laudo ou CPF é carregado
+  const report = isWellFormed
     ? await prisma.report.findUnique({
         where: { signatureCode: cleanCode },
         select: {
-          caseId: true,
           signedAt: true,
           signedByDoctorName: true,
           signedByDoctorCrm: true,
@@ -27,11 +62,9 @@ export default async function VerifySignaturePage({
           certificateIssuer: true,
           certificateSerial: true,
           certificateThumbprint: true,
-          certificateValidTo: true,
           case: {
             select: {
               status: true,
-              partner: { select: { name: true, tradeName: true } },
             },
           },
         },
@@ -39,148 +72,200 @@ export default async function VerifySignaturePage({
     : null;
 
   const isValid = Boolean(report && report.case.status === 'COMPLETED');
-  const isA1 =
-    report?.signatureType === 'A1_ICP_BRASIL' || report?.signatureType === 'A1_SELF_SIGNED';
   const isIcp = report?.signatureType === 'A1_ICP_BRASIL';
+  const isA1 = isIcp || report?.signatureType === 'A1_SELF_SIGNED';
+  const cleanSubject = report?.certificateSubject
+    ?.replace(/:\d{11,14}$/, '')
+    .trim();
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-5">
-      <div className="w-full max-w-2xl bg-[#141414] border border-[#222] rounded-2xl overflow-hidden shadow-2xl">
-        <div className="px-6 py-5 border-b border-[#222] bg-[#111] flex items-center justify-between">
-          <div>
-            <span className="text-xs uppercase tracking-widest text-[#6CA1FF] font-bold">
-              EcoPrev • Ecoclinic Medicina do Trabalho
-            </span>
-            <h1 className="text-lg font-bold text-white mt-0.5">
-              Validador de Autenticidade de Laudo Pericial
-            </h1>
-          </div>
-          <span className="font-mono text-xs px-3 py-1 rounded-md bg-white/5 border border-white/10 text-[#a3a3a3]">
-            {cleanCode || 'N/A'}
-          </span>
-        </div>
+    <div className="min-h-screen bg-[#f3f6fa] text-[#0f172a] flex flex-col">
+      <div className="h-1.5 eco-stripe-bar w-full" />
 
-        <div className="p-6">
-          {!isValid || !report ? (
-            <div className="bg-[#ef4444]/10 border border-[#ef4444]/25 rounded-xl p-6 text-center">
-              <ShieldAlert className="w-12 h-12 text-[#ef4444] mx-auto mb-3" />
-              <h2 className="text-base font-bold text-white">Documento Não Encontrado ou Não Homologado</h2>
-              <p className="text-sm text-[#a3a3a3] mt-2">
-                Não foi localizado nenhum laudo pericial homologado correspondente ao código{' '}
-                <span className="font-mono text-white">{cleanCode}</span>.
-              </p>
+      <div className="flex-1 flex items-center justify-center px-4 py-10 sm:py-14">
+        <article className="w-full max-w-xl surface-elevated rounded-2xl overflow-hidden">
+          {/* Cabeçalho institucional somente leitura (sem links ou menu) */}
+          <div className="bg-white border-b border-[#dce4ee] px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <img
+                src="/letterhead/ecoclinic-logo.png"
+                alt="Ecoclinic Medicina do Trabalho"
+                className="h-8 w-auto object-contain"
+              />
+              <span className="h-6 w-px bg-[#dce4ee]" />
+              <div>
+                <p className="text-[11px] font-semibold text-[#1b72b8] leading-tight">
+                  EcoPrev
+                </p>
+                <h1 className="text-sm font-extrabold text-[#0f172a] leading-tight mt-0.5">
+                  Comprovante de autenticidade
+                </h1>
+              </div>
             </div>
-          ) : (
-            <div className="space-y-5">
-              <div className="bg-[#10a37f]/10 border border-[#10a37f]/30 rounded-xl p-4 flex items-start gap-3">
-                <ShieldCheck className="w-6 h-6 text-[#10a37f] shrink-0 mt-0.5" />
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-sm font-bold text-[#10a37f] uppercase tracking-wide">
-                      Documento Autêntico e Homologado
-                    </h2>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#10a37f]/20 text-[#34d399] border border-[#10a37f]/30">
-                      {isIcp
-                        ? 'Certificado A1 ICP-Brasil (PAdES)'
-                        : isA1
-                        ? 'Certificado Digital A1 (PAdES)'
-                        : 'Assinatura Eletrônica'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#c7e7dc] mt-1 leading-relaxed">
-                    Os metadados abaixo confirmam que este parecer técnico foi emitido e homologado oficialmente na plataforma EcoPrev. Por sigilo médico (CFM / LGPD), o conteúdo clínico do paciente não é exibido nesta página pública.
-                  </p>
+
+            {isWellFormed && (
+              <span className="font-mono text-xs font-semibold px-3 py-1 rounded-lg bg-[#ebf3fc] border border-[#c7ddf7] text-[#124e82]">
+                {cleanCode}
+              </span>
+            )}
+          </div>
+
+          <div className="p-6 space-y-4">
+            {!isValid || !report ? (
+              <div className="bg-[#fef2f2] border border-[#fecaca] rounded-xl p-7 text-center">
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#fecaca] text-[#dc2626] flex items-center justify-center mx-auto mb-3">
+                  <ShieldAlert className="w-5 h-5" />
                 </div>
+                <h2 className="text-sm font-bold text-[#991b1b]">
+                  Assinatura não localizada
+                </h2>
+                <p className="text-xs text-[#7f1d1d] mt-1.5 leading-relaxed">
+                  Não foi encontrado registro de documento homologado para o código
+                  informado.
+                </p>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="bg-[#0d0d0d] border border-[#222] rounded-lg p-3.5">
-                  <span className="text-[10px] uppercase tracking-wider text-[#737373] font-semibold flex items-center gap-1.5">
-                    <Award className="w-3.5 h-3.5 text-[#10a37f]" /> Médico Perito Signatário
-                  </span>
-                  <p className="text-sm font-semibold text-white mt-1">{report.signedByDoctorName}</p>
-                  <p className="font-mono text-[#10a37f] mt-0.5">{report.signedByDoctorCrm}</p>
-                </div>
-
-                <div className="bg-[#0d0d0d] border border-[#222] rounded-lg p-3.5">
-                  <span className="text-[10px] uppercase tracking-wider text-[#737373] font-semibold flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#6CA1FF]" /> Data e Hora da Assinatura
-                  </span>
-                  <p className="text-sm font-semibold text-white mt-1">
-                    {report.signedAt
-                      ? new Date(report.signedAt).toLocaleString('pt-BR', {
-                          timeZone: 'America/Sao_Paulo',
-                        })
-                      : 'Não registrada'}
-                  </p>
-                  <p className="text-[#737373] mt-0.5">
-                    Protocolo #{report.caseId.slice(-8).toUpperCase()}
-                  </p>
-                </div>
-
-                <div className="bg-[#0d0d0d] border border-[#222] rounded-lg p-3.5 sm:col-span-2">
-                  <span className="text-[10px] uppercase tracking-wider text-[#737373] font-semibold flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-[#eab308]" /> Solicitante
-                  </span>
-                  <p className="text-sm font-medium text-white mt-1">
-                    {report.case.partner?.tradeName || report.case.partner?.name || 'Empresa Parceira'}
-                  </p>
-                </div>
-              </div>
-
-              {report.certificateSubject && (
-                <div className="bg-[#0d0d0d] border border-[#1e293b] rounded-xl p-4 space-y-2.5 text-xs">
-                  <div className="flex items-center gap-2 text-[#6CA1FF] font-bold uppercase tracking-wider text-[11px] pb-2 border-b border-[#1e293b]">
-                    <FileKey2 className="w-4 h-4" />
-                    Dados do Certificado Digital A1 (X.509 / PKCS#7)
+            ) : (
+              <>
+                <div className="bg-[#ecfdf5] border border-[#a7f3d0] rounded-xl p-4 flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-[#0b8765] text-white flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
                   </div>
-                  <div className="grid grid-cols-1 gap-2">
-                    <div>
-                      <span className="text-[#737373]">Titular (CN): </span>
-                      <span className="text-white font-medium">{report.certificateSubject}</span>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-sm font-extrabold text-[#065f46]">
+                        Assinatura digital válida
+                      </h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-[#065f46] border border-[#a7f3d0]">
+                        {isIcp
+                          ? 'ICP-Brasil A1'
+                          : isA1
+                          ? 'Certificado A1'
+                          : 'Eletrônica'}
+                      </span>
                     </div>
-                    <div>
-                      <span className="text-[#737373]">Autoridade Certificadora (Emissor): </span>
-                      <span className="text-white font-medium">{report.certificateIssuer}</span>
-                    </div>
-                    <div>
-                      <span className="text-[#737373]">Número de Série: </span>
-                      <span className="font-mono text-[#e5e5e5] break-all">{report.certificateSerial}</span>
-                    </div>
-                    {report.certificateThumbprint && (
-                      <div>
-                        <span className="text-[#737373]">Impressão Digital do Certificado (SHA-256): </span>
-                        <span className="font-mono text-[11px] text-[#a3a3a3] break-all">
-                          {report.certificateThumbprint}
-                        </span>
-                      </div>
+                    <p className="text-xs text-[#047857] leading-relaxed">
+                      Este documento foi homologado e assinado eletronicamente no sistema
+                      EcoPrev.
+                    </p>
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="bg-[#f8fafc] border border-[#dce4ee] rounded-xl p-3.5">
+                    <dt className="text-[#64748b] font-semibold inline-flex items-center gap-1.5">
+                      <Award className="w-3.5 h-3.5 text-[#1b72b8]" />
+                      Médico signatário
+                    </dt>
+                    <dd className="text-[13px] font-bold text-[#0f172a] mt-1">
+                      {report.signedByDoctorName}
+                    </dd>
+                    {report.signedByDoctorCrm && (
+                      <dd className="font-mono text-[#1b72b8] font-semibold mt-0.5">
+                        {formatCrm(report.signedByDoctorCrm)}
+                      </dd>
                     )}
                   </div>
-                </div>
-              )}
 
-              {report.signatureHash && (
-                <div className="bg-[#0d0d0d] border border-[#222] rounded-lg p-3.5 text-xs">
-                  <span className="text-[10px] uppercase tracking-wider text-[#737373] font-semibold flex items-center gap-1.5 mb-1">
-                    <Hash className="w-3.5 h-3.5 text-[#10a37f]" /> Hash Criptográfico do PDF Assinado (SHA-256)
-                  </span>
-                  <p className="font-mono text-[11px] text-[#34d399] break-all">
-                    {report.signatureHash}
+                  <div className="bg-[#f8fafc] border border-[#dce4ee] rounded-xl p-3.5">
+                    <dt className="text-[#64748b] font-semibold inline-flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#1b72b8]" />
+                      Data e hora (Brasília)
+                    </dt>
+                    <dd className="text-[13px] font-bold text-[#0f172a] mt-1">
+                      {report.signedAt
+                        ? new Date(report.signedAt).toLocaleString('pt-BR', {
+                            timeZone: 'America/Sao_Paulo',
+                          })
+                        : '—'}
+                    </dd>
+                    <dd className="text-[#64748b] mt-0.5">
+                      Padrão {isA1 ? 'PAdES / PKCS#7' : 'Eletrônico'}
+                    </dd>
+                  </div>
+                </dl>
+
+                {cleanSubject && (
+                  <div className="bg-[#f4f8ff] border border-[#c7ddf7] rounded-xl p-4 space-y-2.5 text-xs">
+                    <div className="flex items-center gap-1.5 text-[#124e82] font-bold pb-2 border-b border-[#d5e4ff]">
+                      <FileKey2 className="w-3.5 h-3.5 text-[#1b72b8]" />
+                      <span>Certificado digital (X.509)</span>
+                    </div>
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="sm:col-span-2">
+                        <dt className="text-[#64748b] text-[11px]">Titular (CN)</dt>
+                        <dd className="text-[#0f172a] font-bold text-[13px]">
+                          {cleanSubject}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[#64748b] text-[11px]">
+                          Autoridade certificadora
+                        </dt>
+                        <dd className="text-[#0f172a] font-semibold">
+                          {report.certificateIssuer}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[#64748b] text-[11px]">Número de série</dt>
+                        <dd className="font-mono text-[#1e293b] break-all">
+                          {report.certificateSerial}
+                        </dd>
+                      </div>
+                      {report.certificateThumbprint && (
+                        <div className="sm:col-span-2">
+                          <dt className="text-[#64748b] text-[11px]">
+                            Impressão digital do certificado (SHA-256)
+                          </dt>
+                          <dd className="font-mono text-[10.5px] text-[#334155] break-all">
+                            {report.certificateThumbprint}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  </div>
+                )}
+
+                {report.signatureHash && (
+                  <div className="bg-[#f8fafc] border border-[#dce4ee] rounded-xl p-3.5 text-xs">
+                    <p className="text-[#64748b] font-semibold inline-flex items-center gap-1.5 mb-1">
+                      <Hash className="w-3.5 h-3.5 text-[#0b8765]" />
+                      Hash SHA-256 do arquivo PDF assinado
+                    </p>
+                    <p className="font-mono text-[10.5px] text-[#065f46] font-medium break-all">
+                      {report.signatureHash}
+                    </p>
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-[#e2e8f0] space-y-1.5 text-[11px] text-[#64748b] leading-relaxed">
+                  <p className="inline-flex items-center gap-1.5 font-semibold text-[#0b8765]">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Registro íntegro — página exclusiva de consulta (somente leitura)
+                  </p>
+                  <p>
+                    Por sigilo médico (CFM) e proteção de dados (LGPD), esta página não exibe
+                    nome do paciente, CPF, empresa solicitante nem o conteúdo do documento.
+                    {isIcp &&
+                      ' A assinatura criptográfica embutida no PDF também pode ser conferida em validar.iti.gov.br.'}
                   </p>
                 </div>
-              )}
+              </>
+            )}
+          </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-[#222] text-xs text-[#737373]">
-                <span className="flex items-center gap-1.5 text-[#10a37f]">
-                  <CheckCircle2 className="w-4 h-4" /> Integridade verificada
-                </span>
-                <Link href="/" className="text-[#6CA1FF] hover:underline">
-                  Acessar Plataforma EcoPrev →
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
+          <div className="bg-[#f8fafc] border-t border-[#dce4ee] px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-[#475569]">
+            <span className="inline-flex items-center gap-1">
+              <Phone className="w-3 h-3 text-[#1b72b8]" /> (84) 98624-1813
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Mail className="w-3 h-3 text-[#1b72b8]" /> ecoclinic.atendimento@gmail.com
+            </span>
+            <span className="inline-flex items-center gap-1 font-medium text-[#0f172a]">
+              <MapPin className="w-3 h-3 text-[#1b72b8]" /> Mossoró/RN
+            </span>
+          </div>
+          <div className="h-1 w-full bg-[#6ca1ff]" />
+        </article>
       </div>
     </div>
   );

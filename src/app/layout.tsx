@@ -1,10 +1,26 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "EcoPrev — Medicina do Trabalho",
-  description: "Sistema inteligente de perícia médica e emissão de laudos para medicina do trabalho.",
+  title: "EcoPrev — Ecoclinic Medicina do Trabalho",
+  description:
+    "Plataforma de perícia médica documental, emissão de laudos ocupacionais e assinatura digital A1 ICP-Brasil.",
 };
 
 export default function RootLayout({
@@ -13,18 +29,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-      </head>
-      <body className="bg-[#0a0a0a] text-[#f5f5f5] antialiased">
-        <div className="flex min-h-screen">
+    <html
+      lang="pt-BR"
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="bg-[#f3f6fa] text-[#0f172a] font-sans antialiased selection:bg-[#1b72b8]/15 selection:text-[#124e82]">
+        <div className="flex min-h-screen flex-col lg:flex-row">
           <Sidebar />
-          <main className="flex-1 min-h-screen">
-            {children}
-          </main>
+          <main className="flex-1 min-w-0 min-h-screen">{children}</main>
         </div>
       </body>
     </html>
